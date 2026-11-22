@@ -1,36 +1,53 @@
-# ai-systems-maturity-model
-AI Systems Maturity Model: external, defects-first measurement of AI-based systems from Prompt-Driven to Autonomous Production Systems.
+# AI Systems Maturity Model
 
-## Purpose
+Improve the quality of your AI-based systems, from prompts to fully autonomous agents.
 
-We measure AI-based systems from the outside by their results, not by how they are built inside.
+A model to measure where your system's quality stands today, and recommendations on how to improve it.
 
-- Defects-first judgment keeps claims tied to what users and operators actually experience.
-- External Ys (outcomes) are what we score; internal parts are levers that move the system, not separate maturity scores ([D3](decisions/0003-whole-system-external-measurement.md)).
+## Sound familiar?
 
-## What we're trying to do
+- "It gets me 80% there, then I fix the rest by hand."
+- "I keep re-explaining the same thing."
+- "I can't leave my agents alone."
+- "It worked yesterday, broke today."
+- "Is any of this actually getting better?"
 
-- Show a system's current level for its type.
-- Name the exact metrics that must move to reach the next level.
-- Point to common changes that move those metrics: better memory, ADRs, knowledge bases, isolation and onboarding processes, and similar CTPs ([D6](decisions/0006-lss-ys-and-ctps.md), [D7](decisions/0007-operational-definitions.md)).
+## The magic prompt won't save us
+
+If you feel like you just need that one magical prompt, or a model that was just a little smarter, then you could really trust the AI to do all the work: these won't work, and here's why.
+
+- A better prompt or model improves one output, not the system around it.
+- Each run starts from zero: no memory of what was learned, so the same mistakes and the same re-explaining come back.
+- No process, gates, or isolation means defects reach production and a human has to catch them.
+- Without a learning loop, results don't compound; the human stays the glue.
+
+What it really takes is a different approach to using AI and agents: not prompts and models, but a system that the AI and agents work within.
+
+## What this gives you
+
+- Where your system stands today (system type plus level)
+- What's holding it back (the defects that keep it at this level)
+- The next changes most likely to fix it (examples: better memory, ADRs, knowledge bases, isolation and onboarding processes)
+- How to tell they worked (the metrics that move)
+- Start by observation; no measuring harness needed at first ([D11](decisions/0011-assurance-labels.md))
 
 ## Who uses it and for what
 
-- **Individual expert** - observe the system in daily work; minimal recording is enough to start.
-- **Team lead** - align the team on level, defects, and the next improvements to pursue.
-- **Organization** - compare systems and improvement plans without a single composite score across types.
+- **Individual expert** - see your system's level from everyday work; light notes are enough to start.
+- **Team lead** - one shared picture of level, defects, and what to tackle next.
+- **Organization** - see which systems need the most help and what to fix first.
 
-Individuals can work by observation with minimal recording. As systems climb, we recommend a measurement harness so Ys and CTPs are tracked consistently ([D11](decisions/0011-assurance-labels.md)).
+As systems climb, we recommend a measurement harness so you can track metrics consistently and use stronger assurance labels when it matters ([D11](decisions/0011-assurance-labels.md)).
 
 ## How to read a result
 
-- A result is **system type plus level** (for example Agent-Driven, level 2). Each type is judged separately; there is **no combined score** ([D14](decisions/0014-system-types-not-ladder.md)).
-- Types are not a ladder. APS is the type where the others work together as one whole; you can mature Process-Driven or Agent-Driven without ever reaching Prompt-Driven level 3 ([D14](decisions/0014-system-types-not-ladder.md)).
-- **Assurance labels** sit beside a published result: self-reported, harness-measured, externally audited. A label informs readers; it is never a gate ([D11](decisions/0011-assurance-labels.md)).
+- Your result is **system type plus level** (for example Agent-Driven, level 2). Each type stands on its own; there is **no combined score** ([D14](decisions/0014-system-types-not-ladder.md)).
+- Types are not a ladder. You can run a strong Process-Driven or Agent-Driven system without ever maxing Prompt-Driven. Autonomous Production System is where the other types work together as one whole ([D14](decisions/0014-system-types-not-ladder.md)).
+- **Assurance labels** (self-reported, harness-measured, externally audited) sit beside a published result. They inform readers; they never block you from using the model ([D11](decisions/0011-assurance-labels.md)).
 
 ## The four system types
 
-Each type has its own levels. Summaries below are condensed from the level tables; full operational definitions come in a later release.
+Each type has its own levels. Summaries below are condensed; full definitions land in a later release.
 
 ### Prompt-Driven (4 levels)
 
@@ -72,19 +89,21 @@ Compounding performance required from **level 3** upward ([D13](decisions/0013-c
 
 ## Priority order
 
-1. **Defects** first - including human touches when the target level allows none ([D5](decisions/0005-priority-defects-cost-speed.md)).
+When you pick what to fix next, we use this order:
+
+1. **Defects first** ([D5](decisions/0005-priority-defects-cost-speed.md)).
 2. **Cost** second - non-price cost units before price-based cost ([D5](decisions/0005-priority-defects-cost-speed.md)).
 3. **Speed** third - only after defects and cost are acceptable for that level ([D5](decisions/0005-priority-defects-cost-speed.md)).
 
-This order applies across three dimensions at each level: steady state, response to changing demand, and production isolation. Higher levels isolate, test, learn, and promote before production impact, with less human scaffolding ([D4](decisions/0004-three-level-dimensions.md)).
+Same order across steady state, response to changing demand, and production isolation. Higher levels isolate, test, learn, and promote before production impact, with less human scaffolding ([D4](decisions/0004-three-level-dimensions.md)).
 
 ## Key terms
 
 - **e/e** - effectiveness and efficiency ([D12](decisions/0012-terms-performance-compounding.md)).
 - **Performance** - e/e at a point in time ([D12](decisions/0012-terms-performance-compounding.md)).
-- **Compounding performance** - e/e that keeps rising from the outside as each new kind of demand costs less guidance, information, and time to absorb than the last ([D12](decisions/0012-terms-performance-compounding.md)).
+- **Compounding performance** - e/e that keeps rising as each new kind of demand costs less guidance, information, and time to absorb than the last ([D12](decisions/0012-terms-performance-compounding.md)).
 
-A full terms page is planned; first mention of each term on future pages will link to its definition ([D12](decisions/0012-terms-performance-compounding.md)).
+A full terms page is planned ([D12](decisions/0012-terms-performance-compounding.md)).
 
 ## Not in v0.1.0 yet
 
