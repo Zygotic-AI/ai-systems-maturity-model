@@ -17,8 +17,6 @@ Speed does not move a level until defects and cost are acceptable for that level
 
 ## Why
 
-Richard's view is that human touches are defects relative to the target level. Fixing defects and cost before chasing speed keeps level claims meaningful.
+Founding framework order was defects first, then cost (non-price units before price), then speed. Speed is recorded but does not move level until defects and cost are acceptable for that level.
 
-## Source
-
-Founding conversation (`source/2026-11-21-founding-conversation-richard-grok.md`).
+Richard rejected human interaction as its own priority rung. It belongs in the quality score as a **defect against the level you are aiming for**: at Prompt-Driven, human correction is how the system works; at Agent level 4 on stable work, a human touch is a miss against that level's spec. Each level is tighter spec limits on the same quality metrics, not a separate metric category ([D9](0009-weights-and-levels.md)).

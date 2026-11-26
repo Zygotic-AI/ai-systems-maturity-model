@@ -17,8 +17,4 @@ A **terms page** will define every term used in the model. The first mention of 
 
 ## Why
 
-Shared definitions prevent teams from talking past each other. Compounding performance needs an external definition so it still applies at high maturity.
-
-## Source
-
-2026-11-22 Richard and Atlas chat (`source/`).
+Shared definitions prevent teams from talking past each other. Richard defined **e/e** as effectiveness and efficiency. **Performance** is e/e at a point in time. **Compounding performance** is e/e that keeps rising; measured from the outside as each new kind of demand costs less guidance, information, and time to absorb than the last, so it still applies when steady-state guidance is near zero. Lower levels need only hold their limits; higher levels must show compounding where [D13](0013-compounding-performance-levels.md) requires it.

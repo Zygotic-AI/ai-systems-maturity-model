@@ -19,8 +19,4 @@ Individuals can do everything by observation with minimal recording. As systems 
 
 ## Why
 
-Most people self-report for their own improvement. If they cheat, they are the ones stuck with a poor system. Labels inform readers without blocking access to the model.
-
-## Source
-
-2026-11-22 Richard and Atlas chat (`source/`).
+Most people self-report for their own improvement. If they cheat, they are the ones stuck with a poor system. Labels inform readers without blocking access to the model. Higher levels should recommend a measurement harness; serious shops can pursue harness-measured or externally audited labels when comparability matters.

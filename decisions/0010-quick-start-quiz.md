@@ -16,8 +16,4 @@ A **quick-start quiz** helps users begin:
 
 ## Why
 
-Observable questions lower the bar to start while still anchoring on external Ys before claiming a level.
-
-## Source
-
-2026-11-22 Richard and Atlas chat (`source/`).
+Observable questions lower the bar to start while still anchoring on external Ys before claiming a level. Richard did not want self-report blocked by audit ceremony; the quiz still points people at Ys they can measure when ready.

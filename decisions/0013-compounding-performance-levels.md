@@ -19,8 +19,4 @@
 
 ## Why
 
-"Recurring task types need less re-specification" already is compounding e/e. Once introduced for a type, it is required at all higher levels of that type.
-
-## Source
-
-2026-11-22 Richard and Atlas chat (`source/`).
+"Recurring task types need less re-specification" already is compounding e/e. Richard set compounding to start at Prompt 3, Process 4, and Agent 3; each system type earns it on its own timeline ([D14](0014-system-types-not-ladder.md)). APS placement is still open (possible fifth level). Proposed but not confirmed: what compounds must shift from the human to the system as levels rise, so a skilled operator cannot carry a system above its level.
