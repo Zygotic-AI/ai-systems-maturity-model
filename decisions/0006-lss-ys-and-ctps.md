@@ -17,8 +17,4 @@ CTQ describes output characteristics; CTP describes drivers. We do not blur thos
 
 ## Why
 
-Keeping honest LSS meaning avoids reinventing labels that already have precise definitions in process improvement practice.
-
-## Source
-
-Founding conversation (`source/2026-11-21-founding-conversation-richard-grok.md`).
+Strict Lean Six Sigma usage: what the maturity model measures externally are **Ys** (quality metrics such as defect rate, guidance volume, isolation effectiveness). Designers tune internal **CTPs** (critical-to-process drivers such as memory recall or harness recovery) inside their system. In Y = f(X), our published measures are Y; advisory internal targets are X. **CTQ** applies to measurable output characteristics critical to the customer; blurring CTQ and CTP confuses Black Belt readers. Richard agreed to **CTP** for internal drivers and to keep model measures as quality metrics, not CTQs of the implementation innards.

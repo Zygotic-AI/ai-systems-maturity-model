@@ -15,8 +15,4 @@ Each maturity level is judged on three dimensions:
 
 ## Why
 
-These three dimensions separate everyday reliability, adaptability, and safe delivery discipline. Together they describe whether a level is real in production, not only in a demo.
-
-## Source
-
-Founding conversation (`source/2026-11-21-founding-conversation-richard-grok.md`).
+Early tables only described steady-state work. Adversarial review showed maturity also depends on how the system absorbs **dynamically changing demands** (new capability, constraint, environment, goal, or interface) and whether it can **isolate, test, learn, and promote** before production impact. Immature systems only have production; mature ones mature change off the live path, with less human scaffolding at higher levels. Higher levels are defined partly by a smaller or zero CTQ penalty when demands change, not only by less guidance on known work.

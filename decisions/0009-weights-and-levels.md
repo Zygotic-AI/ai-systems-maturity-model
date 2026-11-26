@@ -25,8 +25,4 @@ Improvements are ranked with a House of Quality style matrix: weighted quality m
 
 Fixed level bars keep the model comparable across shops. Free weights let each shop set its own improvement priorities without rewriting what "level 3" means.
 
-Richard agreed with this split.
-
-## Source
-
-2026-11-22 Richard and Atlas chat (`source/`).
+Richard agreed with this split. Weights answer "what should I improve first inside this level?" Levels answer "what bar am I claiming?" A compensatory weighted score alone would let great speed average away defects, which the model rejects.

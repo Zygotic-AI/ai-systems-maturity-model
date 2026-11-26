@@ -1,0 +1,5 @@
+✔ Bump VERSION and releases/v0.1.1.md scaffolding @done(26-11-26 18:45)
+✔ Remove source/git-crypt pointers; rewrite decisions (incl. D16, D6-D8, D15, D17) @done(26-11-26 18:45)
+✔ Adjust releases/v0.1.0.md history lines @done(26-11-26 18:45)
+✔ Add docs/why-the-model.md and README why links @done(26-11-26 18:45)
+☐ Commit, push, open PR to release/v0.1.1

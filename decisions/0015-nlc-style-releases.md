@@ -11,8 +11,4 @@ Releases follow the simple **NLC-style flow** with **no signing**, documented in
 
 ## Why
 
-The repo should be self-describing and lightweight. A small, file-driven release process supports long breaks between sessions without losing state.
-
-## Source
-
-Founding conversation (`source/2026-11-21-founding-conversation-richard-grok.md`).
+Richard asked for releases documented down to small checklist steps, with each release doc acting as history and live state. The pattern matches a simple branch flow (release branch, one change per branch, merge to release, then to main and tag) inspired by another project's issue discussion, but **without** commit signing, fitness rulesets, or promote pipelines. The repo should be self-describing so a long break still yields exact next steps from files alone ([D16](0016-repo-carries-all-context.md)).
