@@ -4,7 +4,7 @@ Improve the quality of your AI systems, from prompts to fully autonomous agents.
 
 A model to measure where your system's quality stands today, and recommendations on how to improve it.
 
-**Why behind the model:** [docs/why-the-model.md](docs/why-the-model.md) (levels, terms, opening claims). Decisions: [decisions/README.md](decisions/README.md).
+Decision-backed notes: [docs/why-the-model.md](docs/why-the-model.md). Full index: [decisions/README.md](decisions/README.md). Level wording without a recorded why: [releases/v0.1.1.md](releases/v0.1.1.md#items-with-no-recorded-reason-yet).
 
 ## Sound familiar?
 
@@ -16,7 +16,7 @@ A model to measure where your system's quality stands today, and recommendations
 
 ## The magic prompt won't save us
 
-The magical prompt or end-all model everyone is searching for won't solve this. Here's why ([why doc](docs/why-the-model.md#the-magic-prompt-wont-save-us)):
+The magical prompt or end-all model everyone is searching for won't solve this.
 
 - Better prompts fix one output, not the system ([D3](decisions/0003-whole-system-external-measurement.md)).
 - Every run starts from zero. Same mistakes, same re-explaining.
@@ -33,7 +33,7 @@ What it really takes is a system the AI and agents work within.
 - Watch your system get better with each change ([D3](decisions/0003-whole-system-external-measurement.md))
 - Start by observing; no measuring harness needed ([D11](decisions/0011-assurance-labels.md))
 
-Details: [why doc](docs/why-the-model.md#what-this-gives-you).
+See [why-the-model.md](docs/why-the-model.md#what-this-gives-you) for decision links.
 
 ## Who can use this
 
@@ -44,14 +44,14 @@ Details: [why doc](docs/why-the-model.md#what-this-gives-you).
 ## How to get started
 
 1. Pick the type that matches your work (below) ([D14](decisions/0014-system-types-not-ladder.md)).
-2. Read its levels ([why doc](docs/why-the-model.md#four-system-types-why-these-four)).
+2. Read its levels ([D4](decisions/0004-three-level-dimensions.md) dimensions; compounding cuts [D13](decisions/0013-compounding-performance-levels.md)).
 3. Find the first level you don't meet yet. That's your next step.
 
 Quick-start quiz coming soon ([D10](decisions/0010-quick-start-quiz.md)).
 
 ## The four system types
 
-Each type: level lines and signals from the founding tables; [why doc](docs/why-the-model.md) has the reasoning per level. Judged on steady state, changing demand, and production isolation ([D4](decisions/0004-three-level-dimensions.md)).
+Judged on steady state, changing demand, and production isolation ([D4](decisions/0004-three-level-dimensions.md)).
 
 ### Prompt-Driven (4 levels)
 
@@ -96,8 +96,8 @@ Where compounding starts is still open; a fifth level is possible ([D13](decisio
 
 1. Agents and processes exist; humans still initiate and hand off. Signal: percentage of outcomes needing human start or hand-off.
 2. Coordinated runs finish with defined exception routing. Signal: percentage of runs that complete without restart.
-3. Continuous outcomes; only true exceptions reach humans. Signal: percentage of outcomes with no human action ([D17](decisions/0017-deferred-open-items.md)).
-4. Maintains quality and adapts to new goals with declining human involvement. Signal: human action rate trend; adaptation time; outcome quality stability ([D17](decisions/0017-deferred-open-items.md)).
+3. Continuous outcomes; only true exceptions reach humans. Signal: percentage of outcomes with no human action.
+4. Maintains quality and adapts to new goals with declining human involvement. Signal: human action rate trend; adaptation time; outcome quality stability.
 
 Each type is scored on its own. No overall score ([D14](decisions/0014-system-types-not-ladder.md)).
 
