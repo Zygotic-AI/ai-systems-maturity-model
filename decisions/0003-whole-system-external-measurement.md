@@ -18,8 +18,4 @@ Constituents (memory, harness, model, tools) are **levers** that move a system. 
 
 ## Why
 
-External, whole-system measurement keeps the model honest about what users experience. Internal parts remain advisory inputs, not maturity scores on their own.
-
-## Source
-
-Founding conversation (`source/2026-11-21-founding-conversation-richard-grok.md`).
+The goal is to compare whole systems (one agent stack vs another, one process stack vs another) and to re-score after changing a constituent or after more runs on the same domain. If it cannot be scored as one unit from the outside, it is not a component in this model. Memory, harness, model choice, tools, and state are levers you pull to move the score, not peer components. Level counts follow natural jumps in capability and declining guidance, not a fixed number of five steps everywhere.

@@ -11,8 +11,4 @@ The test for what counts as a system ("scored as a whole") is too fuzzy today. W
 
 ## Why
 
-Without a crisp scope test, teams could score arbitrary slices of work or hide weak integration behind partial scores.
-
-## Source
-
-Founding conversation (`source/2026-11-21-founding-conversation-richard-grok.md`).
+The founding example ("scored as a whole the way one agent product vs another can be scored") was too fuzzy. Richard asked for a workshop definition: observable boundaries, demand as intent, outcomes against acceptance criteria, and scoring on steady state, response to changing demand, and isolation. Until that is written, teams could score arbitrary slices or hide weak integration behind partial scores.

@@ -1,6 +1,6 @@
 # Decisions
 
-Decision records in this folder are **public** and stored as plain text. They capture what was decided, why, and where the conversation lives. The conversations they came from are **private**: verbatim transcripts sit under [`source/`](../source/) and are encrypted with git-crypt. Only collaborators with an enrolled key can read them.
+Decision records in this folder are **public** and stored as plain text. Each record captures what was decided and **why**, so the repo alone carries the reasoning without private transcripts.
 
 | # | Title | Status | Date | Link |
 |---|-------|--------|------|------|

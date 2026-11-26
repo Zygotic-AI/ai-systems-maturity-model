@@ -19,8 +19,4 @@ The diagram's left-to-right path is the **common direction of growth**, not a re
 
 ## Why
 
-Real shops mature different surfaces at different speeds. Separate results per type reflect that without forcing a single composite score.
-
-## Source
-
-2026-11-22 Richard and Atlas chat (`source/`).
+Real shops mature different surfaces at different speeds. A team can run an Agent or Process System without ever operating a Prompt-Driven System at level 3 (for example, one-shot prompts to an agent with no durable memory). Separate results per type reflect that without forcing a single composite score. Cross-references between types are objective dependencies ("Agent level 4 assumes Prompt level 3") for recommendations, not a combined score.

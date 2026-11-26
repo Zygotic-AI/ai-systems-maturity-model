@@ -7,22 +7,15 @@
 
 ## Decision
 
-The repository carries **all context** needed to resume work:
+The repository carries **all context** needed to resume work in public:
 
 - Every decision with its **why**
-- **State documents** (releases, process docs) so anyone can pick up from the files alone
+- **State documents** (releases, process docs, README, [why-the-model](../docs/why-the-model.md)) so anyone can pick up from the files alone
 
-**Public vs private**
+Raw working conversations that informed decisions are **not** stored in this repo. They are kept outside this public repository. Decision records and linked docs state the reasoning in plain language instead of pointing at private paths.
 
-- **Decisions** are public plain text under `decisions/`.
-- **Conversations** are private, kept verbatim under `source/`, encrypted with git-crypt (Richard's two GPG keys and the crew bot key).
-
-Richard plans to make the repo **public** once v0.1.0 is cut.
+Richard plans to make the repo **public** once foundations are stable (v0.1.0 tagged; v0.1.1 removes private paths).
 
 ## Why
 
-Agents and humans lose session memory. The repo must be the durable source of truth. Public decisions build trust; private transcripts protect raw discussion while preserving auditability for key holders.
-
-## Source
-
-Founding conversation (`source/2026-11-21-founding-conversation-richard-grok.md`) and 2026-11-22 Richard and Atlas chat (`source/`).
+Agents and humans lose session memory. The repo must be the durable source of truth for the **public** model. Publishing decisions and their why builds trust; moving verbatim private chats out keeps the public tree free of access-controlled material while preserving traceability through decision text.
