@@ -115,23 +115,29 @@ Every level is judged on steady state, changing demand, and production isolation
 
 **D-SS. Steady state.** On ordinary recurring work, how many of the last 10 outcomes were usable without a rescue rewrite or restart?
 
+| D-SS count | Cap |
+|------------|-----|
+| 0-2 | `cap_D-SS = 1` |
+| 3-5 | `cap_D-SS = 2` |
+| 6-8 or 9-10 | no cap from this question (`cap_D-SS = max_level(type)`) |
+
 **D-CD. Changing demand.** The last time volume, task type, constraint, or goal changed, what did you observe?
 
 | Choice | Cap |
 |--------|-----|
-| Quality broke and stayed broken until a person rebuilt the setup. | cannot claim above level 1 |
-| Quality dipped; a person patched it; the patch was not reused. | cannot claim the type's top level |
-| The system absorbed the change with a small reusable adjustment, and quality returned. | no cap from this question |
+| Quality broke and stayed broken until a person rebuilt the setup. | `cap_D-CD = 1` |
+| Quality dipped; a person patched it; the patch was not reused. | cannot claim the type's top level (`cap_D-CD = max_level(type) - 1`: Prompt 3, Process 4, Agent 4, APS 3) |
+| The system absorbed the change with a small reusable adjustment, and quality returned. | no cap from this question (`cap_D-CD = max_level(type)`) |
 
 **D-PI. Production isolation.** Where did you last try a change before it affected live outcomes?
 
 | Choice | Cap |
 |--------|-----|
-| Directly on live work. There is no side path. | cannot claim above level 1 |
-| Sometimes on a sample or side copy, often still on live work. | cannot claim the type's top two published levels (Prompt max 2, Process max 3, Agent max 3, APS max 2) |
-| Changes are tried off the live path, then promoted. | no cap from this question |
+| Directly on live work. There is no side path. | `cap_D-PI = 1` |
+| Sometimes on a sample or side copy, often still on live work. | cannot claim the type's top two published levels (`cap_D-PI`: Prompt 2, Process 3, Agent 3, APS 2) |
+| Changes are tried off the live path, then promoted. | no cap from this question (`cap_D-PI = max_level(type)`) |
 
-Cap rule: `current_level = min(type_level_from_gates, cap_from_D-CD, cap_from_D-PI)`. Steady-state misses are handled inside the type gates below.
+Cap rule: `current_level = min(type_level_from_gates, cap_D-SS, cap_D-CD, cap_D-PI)`. Dimension caps can lower the level. They cannot raise it.
 
 ### 2.6 Placement questions and gates by type
 
@@ -178,15 +184,17 @@ Compounding is required from level 4 ([D13](../../decisions/0013-compounding-per
 
 **S5.** When a step failed in recent runs, did the system detect and route the failure before a person discovered it later? (yes / no / mixed)
 
-**S6.** Over recent runs, is human intervention falling while usable outcomes hold or rise? (yes / no / too early to tell)
+**S6.** On a recurring failure class or repeated run type, is human intervention declining while usable outcomes hold? (yes / no / too early to tell)
+
+**S7.** Over recent runs, is the process improving from its own outcomes, with human intervention falling and usable outcomes holding or rising? (yes / no / too early to tell)
 
 | Level | Gates (all must pass) | Miss if |
 |-------|----------------------|---------|
 | 1 | S1 is yes. | Steps are not documented. Current level: not yet Process level 1. |
 | 2 | Level 1 met **and** S3 is 6-8 or 9-10. | Same inputs do not yet give consistent outputs. |
 | 3 | Level 2 met **and** S2 is 0-2 or 3-5 **and** S4 is 6-8 or 9-10. | People still execute most steps, or runs still need manual hand-offs. |
-| 4 | Level 3 met **and** S5 is yes. | Failures are still found by people after the fact. Mixed fails level 4. |
-| 5 | Level 4 met **and** S6 is yes. | No observed improvement from the system's own outcomes. |
+| 4 | Level 3 met **and** S5 is yes **and** S6 is yes. | Failures are still found by people after the fact, or recurring failure classes still need the same human intervention. Mixed or `too early to tell` fails level 4. |
+| 5 | Level 4 met **and** S7 is yes. | No observed improvement from the system's own outcomes. |
 
 #### Agent-Driven (5 levels)
 
@@ -226,7 +234,7 @@ Compounding placement and a possible fifth level stay open ([D13](../../decision
 
 **X4.** Of the last 10 outcomes, how many completed with no human action?
 
-**X5.** Who decides what counts as a "true exception" or a "new goal," and is that definition written down? (written and stable / written but drifting / not written)
+**X5.** Is the definition of a "true exception" or a "new goal" written down, and has that definition stayed stable? (written and stable / written but drifting / not written)
 
 **X6.** When a new goal arrived recently, did quality hold, and did human involvement stay flat or fall? (yes / no / too early to tell)
 
@@ -252,9 +260,18 @@ X5 is a quiz guard for silent misalignment ([D17](../../decisions/0017-deferred-
      else:
        first_missed_gate = the first failed gate of L_n
        break
+   Apply D-SS as a steady-state check on type_level:
+     if D-SS is 0-2 and type_level > 1:
+       record a steady-state miss. Do not raise type_level from D-SS.
+     if D-SS is 3-5 and type_level > 2:
+       record a steady-state miss. Do not raise type_level from D-SS.
 6. If type_level equals max_level(type):
      first_missed_gate = none. Top published level observed.
-7. current_level = min(type_level, cap_D-CD, cap_D-PI)
+7. Set dimension caps from the tables in 2.5:
+     cap_D-SS from the D-SS count
+     cap_D-CD from the D-CD choice
+     cap_D-PI from the D-PI choice
+   current_level = min(type_level, cap_D-SS, cap_D-CD, cap_D-PI)
 8. If a dimension cap lowered the level:
      first_missed_gate = the dimension cap that bound, plus the type gate already recorded if type_level was also short.
      Report the lower of the two misses as "first gate you miss."
@@ -267,7 +284,7 @@ X5 is a quiz guard for silent misalignment ([D17](../../decisions/0017-deferred-
 
 If even level 1 fails (Process with no written steps; out-of-scope work): `current_level = not yet level 1`.
 
-D-SS does not add a separate numeric score. If D-SS is 0-2 usable, treat that as a miss of the type's level 2 steady-state gate when the type table uses first-try or consistency counts.
+D-SS is a scored dimension cap, not an informal note. A 0-2 count sets `cap_D-SS = 1`. A 3-5 count sets `cap_D-SS = 2`.
 
 ### 2.8 Top recommended next move (lookup)
 
@@ -281,8 +298,9 @@ One move only in the required output line. Defects first, then cost, then speed 
 | Process L1 | Write the steps down in the order they actually run. |
 | Process L2 | Freeze inputs and steps for one recurring run until outputs stop drifting. |
 | Process L3 | Remove the most common manual hand-off so a run can finish end-to-end. |
-| Process L4 | Make the process detect its own failed step and route it, instead of waiting for a person to notice. |
+| Process L4 | Make the process detect and route its own failed step, and absorb a recurring failure class with less human intervention than the first occurrences. |
 | Process L5 | Record outcomes and feed the last failure back into the process before the next run. |
+| Steady-state cap | Raise the usable rate on ordinary recurring work before claiming a higher level. |
 | Agent L2 | Give the agent a reusable task brief and a simple recovery path so fewer runs restart from zero. |
 | Agent L3 | Persist domain context so the next similar task does not need the same guidance again. |
 | Agent L4 | On stable work, stop touching the run after the goal is stated; treat leftover touches as defects. |
@@ -329,15 +347,16 @@ Answers:
 
 - R1 Agent-Driven. R2 goal then agent continues. R3 agent asks for guidance.
 - A1 = 3-5. A2 = 6-8. A3 = recovers or asks. A4 = no. A5 = no.
-- D-CD = quality dipped; patch not reused. D-PI = sometimes on a sample.
+- D-SS = 6-8. D-CD = quality dipped; patch not reused. D-PI = sometimes on a sample.
 
 Score:
 
 - Type gates: L1 met, L2 met, L3 miss on A4.
 - type_level = 2.
-- D-CD cap: cannot claim Agent level 5.
-- D-PI cap: cannot claim Agent levels 4 or 5, so isolation cap = 3.
-- current_level = min(2, 5, 3) = 2.
+- D-SS = 6-8, so `cap_D-SS = 5` (no cap).
+- D-CD cap: cannot claim Agent level 5, so `cap_D-CD = 4`.
+- D-PI cap: cannot claim Agent levels 4 or 5, so `cap_D-PI = 3`.
+- current_level = min(2, 5, 4, 3) = 2.
 - First miss remains the L3 context gate, because the type gates already stop at 2.
 
 Output:
@@ -354,7 +373,7 @@ Your top recommended next move: Persist domain context so the next similar task 
 - It does not confirm a level. Measurement confirms ([D10](../../decisions/0010-quick-start-quiz.md)).
 - It does not apply shop weights or a House of Quality rank.
 - It does not score APS compounding or a fifth APS level.
-- It does not treat a skilled operator's prompt craft as system compounding ([D17](../../decisions/0017-deferred-open-items.md) human-learning confound). If the user says quality rose only because they got better at prompting, P5 / A5 / S6 cannot be yes for the **system**.
+- It does not treat a skilled operator's prompt craft as system compounding ([D17](../../decisions/0017-deferred-open-items.md) human-learning confound). If the user says quality rose only because they got better at prompting, P5 / A5 / S6 / S7 cannot be yes for the **system**.
 
 ## 3. Full Terms Page Draft (D12)
 
