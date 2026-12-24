@@ -171,10 +171,10 @@ Re-baseline when domain, constituents, or success criteria change ([D17](../../d
 
 ### 5.2 Absorption cost
 
-For each new demand type `k` in a scored window:
+Raw terms use different units, so they are never added directly. Each term is normalized to the demand-type-1 baseline of the scored window. Demand type 1 supplies `g_0`, `i_0`, and `t_0`.
 
 ```
-A_k = g_k + i_k + t_k
+A_k = (g_k / g_0) + (i_k / i_0) + (t_k / t_0)
 ```
 
 | Symbol | Meaning | Unit (straw) |
@@ -182,9 +182,16 @@ A_k = g_k + i_k + t_k
 | `g_k` | Guidance volume to absorb demand type `k` | Guidance events, or minutes of human instruction |
 | `i_k` | Information the operator must supply that the system did not already hold | Lookup or briefing events |
 | `t_k` | Time from demand arrival to accepted outcome | Hours |
-| `A_k` | Absorption cost | Sum after each term is scaled to a shop baseline so the three terms can be added |
+| `g_0`, `i_0`, `t_0` | Demand-type-1 baseline for the scored window | Same units as `g_k`, `i_k`, `t_k` |
+| `A_k` | Dimensionless absorption cost | Sum of three unitless ratios |
 
-Shop baselines and exact units belong to Area 2 formulas ([D7](../../decisions/0007-operational-definitions.md), [Issue #8](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/8)). This draft only needs a comparable `A_k`.
+**Zero-denominator guards for `A_k`.**
+
+- Score the window only when `g_0 > 0`, `i_0 > 0`, and `t_0 > 0`.
+- If any baseline term is 0, `A_k` is undefined. The window cannot claim compounding until a demand type with all three terms positive is recorded as the new baseline.
+- A later term may be 0. A zero numerator is allowed and simply contributes 0 to that ratio.
+
+Shop units and any later reweighting of the three ratios belong to Area 2 formulas ([D7](../../decisions/0007-operational-definitions.md), [Issue #8](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/8)). This draft needs a comparable dimensionless `A_k`.
 
 **Compounding test** on successive new demand types `k = 2..n`:
 
@@ -207,15 +214,22 @@ Quality stays first. Speed does not lift a level while defects or cost fail the 
 2. Operator B is competent in the domain and unpracticed on this system's private habits.
 3. Constituents stay fixed: model, tools, memory, harness, process definitions.
 4. Operator B may use only system artifacts: prompts, process docs, memory, runbooks, routing tables. Private notes from A are out of bounds.
-5. Both operators face a matched set of new demand types.
+5. Both operators face a matched set of **new** demand types. Same-class replay is reserved for `GRR` in section 5.4.
 
 **Measures.**
 
 ```
-OSGR = A_B / A_A
-QRR  = Q_B / Q_A
-HCI  = max(0, OSGR - 1)
+OSGR = A_B / A_A     only if A_A > 0
+QRR  = Q_B / Q_A     only if Q_A > 0
+HCI  = max(0, OSGR - 1)    only if OSGR is defined
 ```
+
+**Zero-denominator guards for the operator-swap ratios.**
+
+- If `A_A = 0`, `OSGR` is undefined. The operator-swap gate fails.
+- If `Q_A = 0`, `QRR` is undefined. The operator-swap gate fails.
+- If `OSGR` is undefined, `HCI` is undefined.
+- `A_A` and `A_B` are mean dimensionless absorption costs on each operator's matched new-demand set.
 
 | Symbol | Name | Reading |
 |---|---|---|
@@ -245,7 +259,10 @@ Use this when the question is whether a later session still needs the original b
 
 ```
 GRR = A_later_session / A_first_session_on_same_demand_class
+      only if A_first_session_on_same_demand_class > 0
 ```
+
+**Zero-denominator guard for `GRR`.** If `A_first_session_on_same_demand_class = 0`, `GRR` is undefined. Retention cannot be claimed from that pair. Same-class replay measures `GRR`. It does not replace the matched new-demand sets used for `OSGR` and `QRR`.
 
 | GRR | Reading |
 |---|---|
@@ -294,27 +311,54 @@ Both examples score the same fictional APS: a content-operations production loop
 
 **Absorption cost on successive new demand types, operator A**
 
-| New demand type | `g` | `i` | `t` (hours) | `A_k` (scaled) | Quality |
-|---|---|---|---|---|---|
-| 1. Product FAQ pages | 18 | 6 | 10 | 34 | 0.97 |
-| 2. Release notes | 11 | 4 | 7 | 22 | 0.97 |
-| 3. Partner one-pagers | 7 | 2 | 5 | 14 | 0.98 |
+Baseline from demand type 1: `g_0 = 18`, `i_0 = 6`, `t_0 = 10`. All three baseline terms are positive, so `A_k` is defined.
 
-`median(A_k - A_(k-1)) = median(-12, -8) = -10 < 0`. Quality holds. Compounding holds. Level 4 compounding cut is met.
+| New demand type | `g` | `i` | `t` (hours) | `g/g_0` | `i/i_0` | `t/t_0` | `A_k` | Quality |
+|---|---|---|---|---|---|---|---|---|
+| 1. Product FAQ pages | 18 | 6 | 10 | 1.000 | 1.000 | 1.000 | 3.000 | 0.97 |
+| 2. Release notes | 11 | 4 | 7 | 0.611 | 0.667 | 0.700 | 1.978 | 0.97 |
+| 3. Partner one-pagers | 7 | 2 | 5 | 0.389 | 0.333 | 0.500 | 1.222 | 0.98 |
 
-**Operator swap**
+Check: `1.978 - 3.000 = -1.022`. `1.222 - 1.978 = -0.756`. `median(-1.022, -0.756) = -0.889 < 0`. Quality holds. Compounding holds. Level 4 compounding cut is met.
 
-Operator B receives the same three demand classes in a later window, using only system artifacts.
+Mean `A_A = (3.000 + 1.978 + 1.222) / 3 = 6.200 / 3 = 2.067`.
+Mean `Q_A = (0.97 + 0.97 + 0.98) / 3 = 2.92 / 3 = 0.973`.
 
-| Measure | Operator A | Operator B |
-|---|---|---|
-| Mean `A` | 23.3 | 24.5 |
-| Mean quality | 0.973 | 0.968 |
-| OSGR | | 24.5 / 23.3 = 1.05 |
-| QRR | | 0.968 / 0.973 = 0.995 |
-| HCI | | 0.05 |
+**Operator swap (`OSGR` and `QRR`)**
 
-OSGR 1.05 <= 1.15 and QRR 0.995 >= 0.95. Compounding still holds on B's window. Isolation stays off the live path. Coordination-failure rate stays inside the straw level 5 limit.
+Operator B faces three matched **new** demand classes, using only system artifacts. These classes are new to the scored window. They are not a replay of A's three classes. The same baseline `g_0 = 18`, `i_0 = 6`, `t_0 = 10` is used so `A_k` stays comparable.
+
+| New demand type | `g` | `i` | `t` (hours) | `g/g_0` | `i/i_0` | `t/t_0` | `A_k` | Quality |
+|---|---|---|---|---|---|---|---|---|
+| 4. Case studies | 17 | 6 | 10 | 0.944 | 1.000 | 1.000 | 2.944 | 0.97 |
+| 5. Pricing explainers | 12 | 4 | 7 | 0.667 | 0.667 | 0.700 | 2.033 | 0.96 |
+| 6. Event recaps | 8 | 2 | 5 | 0.444 | 0.333 | 0.500 | 1.278 | 0.97 |
+
+Check: `2.033 - 2.944 = -0.911`. `1.278 - 2.033 = -0.755`. `median(-0.911, -0.755) = -0.833 < 0`. Compounding still holds on B's window.
+
+Mean `A_B = (2.944 + 2.033 + 1.278) / 3 = 6.255 / 3 = 2.085`.
+Mean `Q_B = (0.97 + 0.96 + 0.97) / 3 = 2.90 / 3 = 0.967`.
+
+| Measure | Operator A | Operator B | Ratio |
+|---|---|---|---|
+| Mean `A` | 2.067 | 2.085 | |
+| Mean quality | 0.973 | 0.967 | |
+| OSGR | | | 2.085 / 2.067 = 1.009 |
+| QRR | | | 0.967 / 0.973 = 0.994 |
+| HCI | | | max(0, 1.009 - 1) = 0.009 |
+
+`A_A = 2.067 > 0` and `Q_A = 0.973 > 0`, so both ratios are defined. OSGR 1.009 <= 1.15 and QRR 0.994 >= 0.95. Isolation stays off the live path. Coordination-failure rate stays inside the straw level 5 limit.
+
+**Same-class replay (`GRR` only)**
+
+After the swap, Operator B replays demand class 1, Product FAQ pages, using only system artifacts.
+
+Later raw terms: `g = 5`, `i = 1`, `t = 3`.
+`A_later = (5 / 18) + (1 / 6) + (3 / 10) = 0.744`.
+`A_first = 3.000 > 0`, so `GRR` is defined.
+`GRR = 0.744 / 3.000 = 0.248 < 1`, and quality holds. Same-class absorption got cheaper. This replay is retention evidence. It is not the `OSGR` input.
+
+`A_k` values in the tables are rounded from the exact sum of ratios, not from the already rounded ratio columns.
 
 **Result:** APS level 5 claim stands, subject to Area 2 locking the numeric bars.
 
@@ -336,36 +380,60 @@ OSGR 1.05 <= 1.15 and QRR 0.995 >= 0.95. Compounding still holds on B's window. 
 
 **Absorption cost, operator A, as the dashboard reports it**
 
-| New demand type | Reported `A_k` | Reported quality |
-|---|---|---|
-| 1. Product FAQ pages | 30 | 0.96 |
-| 2. Release notes | 16 | 0.96 |
-| 3. Partner one-pagers | 9 | 0.97 |
+Reported baseline from demand type 1: `g_0 = 16`, `i_0 = 5`, `t_0 = 9`. Morning rewrites are omitted from `g`.
 
-The reported series looks like compounding. The cost is incomplete: morning rewrites were logged as "ops hygiene," not guidance.
+| New demand type | `g` | `i` | `t` (hours) | Reported `A_k` | Reported quality |
+|---|---|---|---|---|---|
+| 1. Product FAQ pages | 16 | 5 | 9 | 3.000 | 0.96 |
+| 2. Release notes | 8 | 3 | 6 | 1.767 | 0.96 |
+| 3. Partner one-pagers | 4 | 2 | 4 | 1.094 | 0.97 |
+
+Check: `1.767 - 3.000 = -1.233`. `1.094 - 1.767 = -0.673`. `median(-1.233, -0.673) = -0.953 < 0`. The reported series looks like compounding. The cost is incomplete: morning rewrites were logged as "ops hygiene," not guidance.
 
 **Full guidance count on operator A's window**
 
-| New demand type | Full-count `A_k` | Quality |
-|---|---|---|
-| 1. Product FAQ pages | 42 | 0.96 |
-| 2. Release notes | 41 | 0.96 |
-| 3. Partner one-pagers | 43 | 0.97 |
+Full-count baseline from demand type 1: `g_0 = 24`, `i_0 = 6`, `t_0 = 12`.
 
-`median(A_k - A_(k-1)) = median(-1, 2) = 0.5`, which is not below 0. The series is flat once morning rewrites are counted. Level 4 compounding is unproven.
+| New demand type | `g` | `i` | `t` (hours) | Full-count `A_k` | Quality |
+|---|---|---|---|---|---|
+| 1. Product FAQ pages | 24 | 6 | 12 | 3.000 | 0.96 |
+| 2. Release notes | 23 | 6 | 12 | 2.958 | 0.96 |
+| 3. Partner one-pagers | 25 | 6 | 12 | 3.042 | 0.97 |
+
+Check: `2.958 - 3.000 = -0.042`. `3.042 - 2.958 = 0.084`. `median(-0.042, 0.084) = 0.021`, which is not below 0. The series is flat once morning rewrites are counted. Level 4 compounding is unproven.
+
+Mean `A_A = (3.000 + 2.958 + 3.042) / 3 = 9.000 / 3 = 3.000`.
+Mean `Q_A = (0.96 + 0.96 + 0.97) / 3 = 2.89 / 3 = 0.963`.
 
 **Operator swap, with guidance counted in full**
 
-| Measure | Operator A (full count) | Operator B |
-|---|---|---|
-| Mean `A` | 42.0 | 68.0 |
-| Mean quality | 0.963 | 0.89 |
-| Restart rate | 4% | 19% |
-| OSGR | | 68.0 / 42.0 = 1.62 |
-| QRR | | 0.89 / 0.963 = 0.924 |
-| HCI | | 0.62 |
+Operator B faces three matched **new** demand classes and does not receive the lead operator's private notes. Same-class replay is not used for this `OSGR` check. The full-count baseline `g_0 = 24`, `i_0 = 6`, `t_0 = 12` stays in force.
 
-OSGR 1.62 fails the 1.15 bar. QRR 0.924 fails the 0.95 bar. Quality on B's window also misses the straw defect limit. The falling human-action rate hid both human carry and silent misalignment.
+| New demand type | `g` | `i` | `t` (hours) | Full-count `A_k` | Quality |
+|---|---|---|---|---|---|
+| 4. Case studies | 28 | 8 | 14 | 3.667 | 0.90 |
+| 5. Pricing explainers | 30 | 8 | 15 | 3.833 | 0.89 |
+| 6. Event recaps | 29 | 9 | 15 | 3.958 | 0.88 |
+
+Mean `A_B = (3.667 + 3.833 + 3.958) / 3 = 11.458 / 3 = 3.819`.
+Mean `Q_B = (0.90 + 0.89 + 0.88) / 3 = 2.67 / 3 = 0.890`.
+
+| Measure | Operator A (full count) | Operator B | Ratio |
+|---|---|---|---|
+| Mean `A` | 3.000 | 3.819 | |
+| Mean quality | 0.963 | 0.890 | |
+| Restart rate | 4% | 19% | |
+| OSGR | | | 3.819 / 3.000 = 1.273 |
+| QRR | | | 0.890 / 0.963 = 0.924 |
+| HCI | | | max(0, 1.273 - 1) = 0.273 |
+
+`A_A = 3.000 > 0` and `Q_A = 0.963 > 0`, so both ratios are defined. OSGR 1.273 fails the 1.15 bar. QRR 0.924 fails the 0.95 bar. Quality on B's window also misses the straw defect limit. The falling human-action rate hid both human carry and silent misalignment.
+
+**Same-class replay (`GRR` only)**
+
+Operator B later replays demand class 1 with full guidance counted: `g = 26`, `i = 7`, `t = 13`.
+`A_later = (26 / 24) + (7 / 6) + (13 / 12) = 3.333`.
+`A_first = 3.000 > 0`, so `GRR = 3.333 / 3.000 = 1.111 > 1`. Same-class retention also fails. This replay is not the `OSGR` input.
 
 **Result:** APS level 5 fails. After a full guidance count, level 4 compounding is also unproven. Score the system at the highest level whose written limits still hold, likely APS level 2 or 3 depending on restart rate and true-exception evidence.
 
