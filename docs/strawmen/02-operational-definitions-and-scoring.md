@@ -148,20 +148,20 @@ Where `T` is total human touches, `N` is completed demands, and `N_touched` is c
 
 **How touches count as defects against the claimed level ([D5](../../decisions/0005-priority-defects-cost-speed.md))**
 
-Each level publishes a touch allowance `HTR_max(L)`.
+Each level publishes a touch allowance `HTR_ss_max(L)` for steady state and `HTR_cd_max(L)` for changing demand.
 
 ```
 TouchDefectRate = 100 * T_over / N
 
-T_over = max(0, T - (HTR_max(L) / 100) * N)
+T_over = max(0, T - (HTR_ss_max(L) / 100) * N)
 ```
 
 - At lower levels, touches inside the allowance are expected work.
 - Touches above the allowance are defects against that level.
-- Zero-touch bars apply only at the top of a dimension ([D9](../../decisions/0009-weights-and-levels.md)).
-- A shop weight of 0 on human interaction still leaves `HTR_max(L)` as a hard gate ([D9](../../decisions/0009-weights-and-levels.md)).
+- Zero-touch bars apply only at the top of a dimension ([D9](../../decisions/0009-weights-and-levels.md)). For Agent-Driven steady state, that top bar is level 5: `HTR_ss_max = 0`.
+- A shop weight of 0 on human interaction still leaves `HTR_ss_max(L)` as a hard gate ([D9](../../decisions/0009-weights-and-levels.md)).
 
-Example: Agent-Driven level 4 on stable work treats a human touch as a miss against that level's spec ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
+Example: Agent-Driven level 4 on stable work counts every human touch as a defect against that level's tight rate limit `HTR_ss_max`, not against an absolute zero-touch bar ([D5](../../decisions/0005-priority-defects-cost-speed.md), [D9](../../decisions/0009-weights-and-levels.md)). Touches inside the level 4 allowance stay inside the spec. Touches above it fail the level.
 
 ### 3.4 Guidance Volume and Guidance Trend
 
@@ -202,6 +202,8 @@ GT = (k * SUM(i * GV_i) - SUM(i) * SUM(GV_i))
 
 GT_rel = GT / mean(GV_i)
 ```
+
+Guard: if `mean(GV_i) == 0` and `GT == 0`, set `GT_rel = 0`. That case is the near-zero guidance floor, and the direction label is `flat`. Compounding at Agent level 5 may still pass on the `GV` near-zero path when outcome quality holds.
 
 | `GT` result | Direction label |
 |-------------|-----------------|
@@ -294,10 +296,13 @@ Report:
 CT_median = median(CT_j)
 CT_p90    = percentile_90(CT_j)
 CT_mean   = mean(CT_j)
-CTV       = stdev(CT_j) / CT_mean
+s         = sample stdev(CT_j) with divisor (n - 1)
+CTV       = s / CT_mean
 ```
 
-`CTV` is the coefficient of variation, so shops can compare spread across different time units. Also publish raw standard deviation in minutes.
+`CTV` is the coefficient of variation, so shops can compare spread across different time units. Also publish the raw sample standard deviation in minutes.
+
+Guard: compute `CTV` only when `N_usable >= 2` and `CT_mean > 0`. Otherwise record `CTV` as undefined and treat the `CTV` gate as `insufficient sample`.
 
 Rules:
 
@@ -335,11 +340,13 @@ Shops may change these weights. Defaults follow [D5](../../decisions/0005-priori
 
 | Class | Default class weight | Default Y split inside the class |
 |-------|----------------------|----------------------------------|
-| Defects | 0.60 | `DR` 0.20, `ADR` 0.15, `HTR` 0.15, `IE` 0.10 |
+| Defects | 0.60 | `DR` 0.15, `ADR` 0.12, `AdaptationPenalty` 0.10, `HTR` 0.13, `IE` 0.10 |
 | Cost | 0.30 | `C_tok` 0.08, `C_tool` 0.06, `C_cmp` 0.06, `C_hum` 0.07, `C_price` 0.03 |
 | Speed | 0.10 | `CT_median` 0.06, `CTV` 0.04 |
 
-`GV` and `GT` sit with defects at compounding levels, because excess or rising guidance is a quality miss against those specs. Proposed split when compounding applies: take 0.05 from `DR` and 0.05 from `HTR`, then assign `GV` 0.05 and `GT` 0.05.
+`HTR` is the ranking weight for `HTR_ss`. `HTR_cd` remains a hard gate even when a shop leaves it unweighted.
+
+`GV` and `GT` sit with defects at compounding levels, because excess or rising guidance is a quality miss against those specs. Proposed split when compounding applies: take 0.05 from `DR` and 0.05 from `HTR`, then assign `GV` 0.05 and `GT` 0.05. After that split, Defects remains 0.60: `DR` 0.10, `ADR` 0.12, `AdaptationPenalty` 0.10, `HTR` 0.08, `IE` 0.10, `GV` 0.05, `GT` 0.05.
 
 A weight of 0 removes a Y from the improvement ranking. The Y still gates the level if its bar fails ([D9](../../decisions/0009-weights-and-levels.md)).
 
@@ -352,30 +359,36 @@ PassDefects(L) =
     DR <= DR_max(L)
     AND ADR <= ADR_max(L)
     AND AdaptationPenalty <= AP_max(L)
-    AND HTR_ss <= HTR_max(L)
+    AND HTR_ss <= HTR_ss_max(L)
     AND HTR_cd <= HTR_cd_max(L)
     AND IE >= IE_min(L)
+    AND (GV_max(L) is undefined OR GV <= GV_max(L))
     AND CompoundingOK(L)
 
 PassCost(L) =
     PassDefects(L)
-    AND C_tok <= Ctok_max(L)
-    AND C_tool <= Ctool_max(L)
-    AND C_cmp <= Ccmp_max(L)
-    AND C_hum <= Chum_max(L)
+    AND C_tok <= C_tok_max(L)
+    AND C_tool <= C_tool_max(L)
+    AND C_cmp <= C_cmp_max(L)
+    AND C_hum <= C_hum_max(L)
 
 PassSpeed(L) =
     PassCost(L)
-    AND CT_median <= CT_max(L)
+    AND CT_median <= CT_median_max(L)
     AND CTV <= CTV_max(L)
 
 Pass(L) = PassSpeed(L)
          AND every required dimension sample is sufficient
 
 Level = max { L | Pass(L) is true }
+If that set is empty, Level = 0 (Below Level 1)
 ```
 
 `PassCost` includes `PassDefects`. `PassSpeed` includes `PassCost`. Speed never lifts a level that failed defects or cost.
+
+`HTR_cd_max`, `C_tok_max`, `C_tool_max`, and `C_cmp_max` are domain-calibrated bars. Section 4.4 publishes straw-man defaults for the worked-example domain and marks them as such. A shop writes its domain values before a level claim.
+
+If `GV_max(L)` is `none`, skip the `GV` cap for that level. Levels 1 and 2 use that rule.
 
 If the shop has no price sheet, skip `C_price` in ranking and keep non-price cost gates.
 
@@ -392,15 +405,29 @@ If the shop has no price sheet, skip `C_price` in ranking and keep non-price cos
 
 These bars make the formula usable in review. Other types need the same table shape in v0.3.0.
 
+Fixed bars (same for every shop):
+
 | Level | `DR_max` | `ADR_max` | `AP_max` | `HTR_ss_max` | `IE_min` | `GV_max` | Compounding | `C_hum_max` | `CT_median_max` | `CTV_max` |
 |-------|----------|-----------|----------|--------------|----------|----------|-------------|-------------|-----------------|-----------|
 | 1 | 0.50 | 0.70 | 0.30 | 200 | 0 | none | no | 40 min | 1 day | 1.50 |
 | 2 | 0.35 | 0.55 | 0.25 | 120 | 20 | none | no | 25 min | 8 h | 1.20 |
 | 3 | 0.20 | 0.40 | 0.20 | 80 | 50 | 800 tokens | `GT` declining | 15 min | 4 h | 0.80 |
 | 4 | 0.10 | 0.25 | 0.15 | 20 | 75 | 300 tokens | `GT` declining | 8 min | 2 h | 0.50 |
-| 5 | 0.05 | 0.15 | 0.10 | 5 | 90 | 80 tokens | `GT` declining or `GV` near zero with quality held | 3 min | 1 h | 0.35 |
+| 5 | 0.05 | 0.15 | 0.10 | 0 | 90 | 80 tokens | `GT` declining or `GV` near zero with quality held | 3 min | 1 h | 0.35 |
 
-Token and compute caps should be set per domain after the first calibration pass. Human-minute and defect bars can publish first because they compare across shops more cleanly.
+Agent level 4 uses a tight touch rate limit (`HTR_ss_max = 20`). Agent level 5 is the top of the steady-state touch dimension, so `HTR_ss_max = 0` ([D9](../../decisions/0009-weights-and-levels.md)).
+
+Domain-calibrated bars (straw-man defaults for the worked-example bugfix domain):
+
+| Level | `HTR_cd_max` | `C_tok_max` | `C_tool_max` | `C_cmp_max` |
+|-------|--------------|-------------|--------------|-------------|
+| 1 | 250 | 20000 | 20 | 400 |
+| 2 | 160 | 12000 | 12 | 240 |
+| 3 | 120 | 8000 | 10 | 180 |
+| 4 | 40 | 5000 | 6 | 120 |
+| 5 | 0 | 3000 | 4 | 80 |
+
+These four bars stay in the gate formula for every domain. Each shop replaces the numbers with its own domain calibration before claiming a level. Human-minute and defect bars can publish first because they compare across shops more cleanly.
 
 ### 4.5 Improvement ranking inside a level
 
@@ -408,8 +435,10 @@ After the level is assigned, rank gaps for the next level `L+1` (or for holding 
 
 ```
 Gap_i = 0                              if Y_i already meets the next bar
-Gap_i = (Y_i - Bar_i) / Bar_i          for lower-is-better Ys
-Gap_i = (Bar_i - Y_i) / Bar_i          for higher-is-better Ys
+Gap_i = (Y_i - Bar_i) / Bar_i          for lower-is-better Ys, when Bar_i > 0
+Gap_i = Y_i                            for lower-is-better Ys, when Bar_i == 0
+Gap_i = (Bar_i - Y_i) / Bar_i          for higher-is-better Ys, when Bar_i > 0
+Gap_i = 0                              for higher-is-better Ys, when Bar_i == 0
 
 RankScore_i = Weight_i * Gap_i
 ```
@@ -422,7 +451,7 @@ Sort `RankScore_i` descending. That ordered list is the improvement queue. House
 2. Choose assurance path (section 5) and collect the windows in section 2.
 3. Compute every Y with the formulas in section 3.
 4. Start at the top level of that type and walk downward.
-5. Assign the highest `L` where `Pass(L)` is true.
+5. Assign the highest `L` where `Pass(L)` is true. If no level passes, assign `Level = 0 (Below Level 1)`.
 6. Attach the assurance label.
 7. Rank gaps to the next bar with the shop's weights.
 8. Re-score after a constituent change or after more runs on the same domain ([D3](../../decisions/0003-whole-system-external-measurement.md)).
@@ -442,6 +471,7 @@ Sort `RankScore_i` descending. That ordered list is the improvement queue. House
 | Changing-demand completed outcomes `N_cd` | 10 |
 | Changing-demand defective outcomes `D_cd` | 4 |
 | Human touches on steady-state demands `T` | 28 |
+| Human touches on changing-demand outcomes | 8 |
 | Guidance tokens on steady-state demands `G` | 16800 |
 | Recurring-domain series | 12 demands, `GV` falling |
 | Isolation: defects caught `D_caught` | 5 |
@@ -453,7 +483,7 @@ Sort `RankScore_i` descending. That ordered list is the improvement queue. House
 | Total compute seconds | 4200 |
 | Total human minutes | 310 |
 | Total price | 42 currency units |
-| Cycle times of usable outcomes | median 46 min, mean 58 min, stdev 31 min, p90 140 min |
+| Cycle times of usable outcomes | median 46 min, mean 58 min, sample stdev 31 min (`n - 1`), p90 140 min |
 
 **Formulas**
 
@@ -462,19 +492,22 @@ DR  = 6 / 40 = 0.15
 ADR = 4 / 10 = 0.40
 AdaptationPenalty = 0.40 - 0.15 = 0.25
 HTR_ss = 100 * 28 / 40 = 70
+HTR_cd = 100 * 8 / 10 = 80
 GV = 16800 / 40 = 420
 GT_rel = -0.04   (declining)
 IE = 100 * 5 / (5 + 3) = 62.5
-C_tok  = 180000 / 34 = 5294
+C_tok  = 180000 / 34 = 5294.12
 C_tool = 210 / 34 = 6.18
-C_cmp  = 4200 / 34 = 123.5
+C_cmp  = 4200 / 34 = 123.53
 C_hum  = 310 / 34 = 9.12
 C_price = 42 / 34 = 1.24
 CT_median = 46 min
 CTV = 31 / 58 = 0.53
 ```
 
-**Level 3 gates (from the proposed Agent table)**
+`N_usable = 34 >= 2` and `CT_mean = 58 > 0`, so `CTV` is defined. Cost and cycle-time figures use two decimal places, except `IE = 62.5` and `CTV = 0.53`.
+
+**Level 3 gates (1:1 with `PassDefects`, `PassCost`, and `PassSpeed`)**
 
 | Gate | Bar | Actual | Result |
 |------|-----|--------|--------|
@@ -482,15 +515,39 @@ CTV = 31 / 58 = 0.53
 | `ADR` | <= 0.40 | 0.40 | pass |
 | `AdaptationPenalty` | <= 0.20 | 0.25 | fail |
 | `HTR_ss` | <= 80 | 70 | pass |
+| `HTR_cd` | <= 120 | 80 | pass |
 | `IE` | >= 50 | 62.5 | pass |
+| `GV` | <= 800 | 420 | pass |
 | Compounding | `GT` declining | declining | pass |
+| `C_tok` | <= 8000 | 5294.12 | pass |
+| `C_tool` | <= 10 | 6.18 | pass |
+| `C_cmp` | <= 180 | 123.53 | pass |
 | `C_hum` | <= 15 | 9.12 | pass |
 | `CT_median` | <= 4 h | 46 min | pass |
 | `CTV` | <= 0.80 | 0.53 | pass |
 
 `PassDefects(3)` fails on `AdaptationPenalty`. Cost and speed stay closed because defects are not yet acceptable.
 
-Walk down: level 2 allows `AP_max` 0.25, so `0.25` passes. Other level 2 bars also pass. **Assigned level: Agent-Driven, level 2.**
+**Level 2 gates (walk-down)**
+
+| Gate | Bar | Actual | Result |
+|------|-----|--------|--------|
+| `DR` | <= 0.35 | 0.15 | pass |
+| `ADR` | <= 0.55 | 0.40 | pass |
+| `AdaptationPenalty` | <= 0.25 | 0.25 | pass |
+| `HTR_ss` | <= 120 | 70 | pass |
+| `HTR_cd` | <= 160 | 80 | pass |
+| `IE` | >= 20 | 62.5 | pass |
+| `GV` | none | 420 | pass |
+| Compounding | not required | n/a | pass |
+| `C_tok` | <= 12000 | 5294.12 | pass |
+| `C_tool` | <= 12 | 6.18 | pass |
+| `C_cmp` | <= 240 | 123.53 | pass |
+| `C_hum` | <= 25 | 9.12 | pass |
+| `CT_median` | <= 8 h | 46 min | pass |
+| `CTV` | <= 1.20 | 0.53 | pass |
+
+Level 2 allows `AP_max` 0.25, so `0.25` passes. Every other level 2 bar also passes. **Assigned level: Agent-Driven, level 2.**
 
 **Why a weighted average would mislead**
 
@@ -498,11 +555,19 @@ Suppose a shop scored goodness as `1 - DR/0.50`, plus high marks for 46-minute c
 
 **Improvement ranking at level 2, aiming at level 3**
 
-Default defect weights, largest gaps first:
+Level 3 is a compounding level, so ranking uses the compounding defect split. Cost and speed already meet the level 3 bars, so their gaps are 0.
 
-1. `AdaptationPenalty` gap `(0.25 - 0.20) / 0.20 = 0.25`
-2. `ADR` already at the level 3 bar
-3. `DR` already inside the level 3 bar
+| Y | Weight | Actual | Level 3 bar | Gap | RankScore |
+|---|--------|--------|-------------|-----|-----------|
+| `AdaptationPenalty` | 0.10 | 0.25 | 0.20 | `(0.25 - 0.20) / 0.20 = 0.25` | `0.10 * 0.25 = 0.025` |
+| `DR` | 0.10 | 0.15 | 0.20 | 0 | 0 |
+| `ADR` | 0.12 | 0.40 | 0.40 | 0 | 0 |
+| `HTR_ss` | 0.08 | 70 | 80 | 0 | 0 |
+| `IE` | 0.10 | 62.5 | 50 | 0 | 0 |
+| `GV` | 0.05 | 420 | 800 | 0 | 0 |
+| `GT` | 0.05 | declining | declining | 0 | 0 |
+
+Largest `RankScore` first: `AdaptationPenalty` at 0.025. Every other ranked Y scores 0.
 
 The next work is changing-demand quality: isolate the new domain, add recovery, and re-measure `ADR` and `AdaptationPenalty`.
 
@@ -642,7 +707,7 @@ Drop any "level 6" or "next level" pointer from Agent level 5 and Process level 
 
 **Agent-Driven level 5**
 
-- Steady state: guidance volume near zero on stable work; outcome quality holds or rises; human touch rate stays inside the level 5 bar.
+- Steady state: guidance volume near zero on stable work; outcome quality holds or rises; human touch rate meets the level 5 zero-touch bar (`HTR_ss_max = 0`).
 - Changing demand: new goals in the same operating set need little added guidance; adaptation penalty stays inside the level 5 bar.
 - Production isolation: isolation effectiveness stays at the level 5 bar with little human scaffolding.
 - Next gate: Hold and compound. Keep defect, cost, and speed bars. Show compounding on new demand types ([D12](../../decisions/0012-terms-performance-compounding.md), [D13](../../decisions/0013-compounding-performance-levels.md)).
@@ -659,7 +724,7 @@ The top row describes how to keep the level and how compounding is checked. It d
 1. Should Human Touch Rate stay a separate gated Y, or should over-allowance touches enter the Defect Rate numerator as well?
 2. Should v0.3.0 publish fixed numeric bars for every type and level, or publish formulas first and calibrate bars after the first scored shops?
 3. Should the public labels stay **Self-reported / Harness-measured / Externally audited**, with Observed / Recorded / Instrumented as aliases, or should the public names change?
-4. Is the proposed default window (30 days, 20 steady-state demands) the right gage for both an individual expert and an organization?
+4. Is the proposed default window (30 days, 20 steady-state demands) the right gauge for both an individual expert and an organization?
 5. For Agent level 5 and Process level 5, is **Hold and compound** the right replacement for a next-level gate, including the maintenance checks from [D17](../../decisions/0017-deferred-open-items.md)?
 
 ---
