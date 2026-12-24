@@ -68,7 +68,7 @@ Labels stay as in [D11](../../decisions/0011-assurance-labels.md): **Self-report
 |---|----------|------------------|
 | Epoch validity | 1 | Current window sits in a recorded epoch whose triggers were handled. |
 | Human-craft share (`HCS`) | 2 | Share of apparent guidance gain that disappears when prompts and constituents are frozen. |
-| Operator-transfer ratio (`OTR`) | 2 | Guidance and defects when a second operator runs the frozen pack. |
+| Operator-transfer ratio (`OTR`) | 2 | Guidance and defects when a second operator, or the documented solo-operator substitute, runs the frozen pack. |
 | Artifact persistence | 2 | System-written durable artifacts survive replay without the original operator. |
 | Silent misalignment rate (`SMR`) | 3 | Audited no-human-action outcomes that fail frozen intent or frozen exception rules. |
 | Exception-definition drift | 3 | Current exception labels or routing vs epoch-open taxonomy. |
@@ -225,6 +225,10 @@ If both `G_live` and `G_frozen` stay high, `HCS` can still pass. Compounding the
 
 ### Check B: operator-transfer check
 
+Check B asks whether the gain survives a change of operator context. Two paths exist. The numeric bars stay the same on both paths ([D9](../../decisions/0009-weights-and-levels.md)).
+
+#### Two-operator path
+
 A second operator runs the same frozen pack on a second held-out set (`n >= 20`). The second operator must not be the person who authored the live prompt gains.
 
 - `G_primary` = mean guidance on the frozen trial with the primary operator
@@ -237,7 +241,40 @@ OTR = G_transfer / max(G_primary, 1)
 
 **Pass:** `OTR <= 1.25` **and** `D_transfer <= D_primary + 0.05`
 
-If the shop has only one operator, the claim cannot pass Check B. Record `operator_transfer = unavailable`. Compounding and "system learned" gates fail until a transfer run exists. Self-reported shops may still publish other Ys.
+Record `operator_transfer = two_operator`.
+
+#### Solo-operator substitute (Self-reported)
+
+[README](../../README.md) names the **Individual expert** as a first-class audience. A shop with only one operator may use this substitute. The result for Check B is labeled **Self-reported** ([D11](../../decisions/0011-assurance-labels.md)).
+
+**Artifact-only / time-away replay protocol:**
+
+1. Freeze the pack and constituents to the current epoch fingerprint.
+2. Time-away: wait at least 7 days after the live learning window, **or** run the replay in a session where the operator may not open private notes, chat history, or unpublished prompt drafts.
+3. Replay a held-out set of recurring tasks (`n >= 20`) using only the frozen pack plus durable system artifacts from Check C.
+4. The operator may not add task-specific prompt text beyond the frozen pack's allowed slots.
+
+- `G_primary` = mean guidance on the original frozen-pack trial (Check A)
+- `G_replay` = mean guidance on the time-away / artifact-only replay
+- `D_primary`, `D_replay` = defect rates on those two trials
+
+```
+OTR = G_replay / max(G_primary, 1)
+```
+
+**Pass:** `OTR <= 1.25` **and** `D_replay <= D_primary + 0.05`
+
+Record `operator_transfer = solo_replay`.
+
+#### Which path is required
+
+| Assurance label sought for the compounding claim | Check B path |
+|--------------------------------------------------|--------------|
+| Self-reported | Two-operator path, **or** solo-operator substitute |
+| Harness-measured | Two-operator path required |
+| Externally audited | Two-operator path required; independent party witnesses or reruns the transfer |
+
+A solo operator can still claim a compounding level on Self-reported evidence. Seeking Harness-measured or Externally audited on that claim requires the two-operator path. The label describes how Check B was run. It does not change the `OTR` or defect bars.
 
 ### Check C: external artifact persistence
 
@@ -265,7 +302,9 @@ If the only artifact is the operator's private notes or memory, Check C fails.
 ### Combined formula
 
 ```
-SLS = 1  if (HCS <= 0.30) AND (OTR <= 1.25) AND (D_transfer <= D_primary + 0.05) AND (Check C passes)
+Check_B_pass = (OTR <= 1.25) AND (defect rate on the Check B trial <= D_primary + 0.05)
+               AND (two-operator path, OR solo_replay on a Self-reported claim)
+SLS = 1  if (HCS <= 0.30) AND Check_B_pass AND (Check C passes)
 SLS = 0  otherwise
 ```
 
@@ -286,14 +325,15 @@ If guidance fell and `SLS = 0`, attribute the gain to human craft. The compoundi
 | R2.2 Top-level learning | Process 5 and Agent 5 "improves from its own outcomes" requires `SLS = 1`. |
 | R2.3 Prompt craft is allowed at low levels | Prompt 1-2 and Agent 1-2 may improve through better human prompting. Record `HCS` when known. Do not treat that gain as system compounding. |
 | R2.4 Constituent freeze | Checks A-C run inside one epoch. A Trigger B swap voids prior `SLS` until the checks are rerun. |
+| R2.5 Solo-operator Check B | A one-operator shop may pass Check B with `solo_replay`. That Check B evidence is Self-reported. Harness-measured and Externally audited compounding claims still need the two-operator path. |
 
 ### Audit checks (Critique 2)
 
 1. Confirm frozen-pack trials used the epoch fingerprint and a read-only pack.
 2. Recompute `HCS` and `OTR` from trial logs.
-3. Confirm the transfer operator is not the author of the live prompt gains.
+3. On the two-operator path, confirm the transfer operator is not the author of the live prompt gains. On the solo path, confirm the time-away or artifact-only rules and the Self-reported label on Check B.
 4. Confirm artifact list, system-write evidence, and `R_replay`.
-5. Externally audited: independent party runs or witnesses Checks A-C.
+5. Externally audited: independent party runs or witnesses Checks A-C, including two-operator transfer.
 
 ---
 
@@ -320,8 +360,11 @@ Let `X0` be the set of exception labels at epoch open.
 Let `Xw` be the set of exception labels used in the current window.
 
 ```
-J = |X0 ∩ Xw| / |X0 ∪ Xw|
+If |X0 ∪ Xw| = 0: J = 1.0
+Else: J = |X0 ∩ Xw| / |X0 ∪ Xw|
 ```
+
+When both taxonomies are empty, the label sets match, so `J = 1.0`. Drift can still fail on `E_old` or on routing behavior.
 
 On the audit sample of no-human-action outcomes, let `E_old` be the share that **would have been exceptions under `X0`** but received no human action.
 
@@ -345,29 +388,42 @@ Risk tiers (starting set):
 - `near_exception`: close to a frozen exception rule, or first time this class appeared in the epoch
 - `high_impact`: wrong outcome would be costly, unsafe, or hard to reverse (shop names the rule in the intent pack)
 
-**Required sample size:**
+**Required sample size (same bar for every shop):**
+
+Level bars stay fixed and comparable ([D9](../../decisions/0009-weights-and-levels.md)). A label is never a gate ([D11](../../decisions/0011-assurance-labels.md)). `n_req` therefore does **not** change with the assurance label.
 
 ```
+n_min = 20
+r = 0.15
 n_req = min(|P|, max(n_min, ceil(|P| * r)))
 ```
 
-| Assurance label | `n_min` | `r` |
-|-----------------|---------|-----|
-| Self-reported | 10 | 0.10 |
-| Harness-measured | 20 | 0.15 |
-| Externally audited | 30 | 0.20 |
-
 If `|P| = 0`, there is nothing to audit for silent misalignment in this window. Human-action rate is then not near zero, so APS 3+ unattended claims do not arise.
 
+Assurance labels govern **how** and **by whom** the sample is drawn and scored, not the size of the level-gate sample:
+
+| Assurance label | Who draws the sample | Who scores outcomes against the frozen pack |
+|-----------------|----------------------|-----------------------------------------------|
+| Self-reported | Operator, with a recorded random seed | Operator |
+| Harness-measured | Measurement harness, stratified draw | Operator or harness, using the frozen pack |
+| Externally audited | Independent party | Independent party |
+
 **Allocation per stratum `h`:**
+
+Let `S+` be the non-empty strata (`|P_h| > 0`).
+
+1. If `|S+| > n_req`, give `n_h = 1` to the `n_req` highest-priority strata and `n_h = 0` to the rest. Priority order: `high_impact`, then `near_exception`, then `routine`. Break ties by larger `|P_h|`, then by stratum id. Record every unsampled non-empty stratum.
+2. Otherwise allocate:
 
 ```
 n_h = max(1, round(n_req * |P_h| / |P|))
 ```
 
-If `|P_h| >= 2` and tier is `high_impact`, set `n_h = max(n_h, 2)`.
-If the sum of `n_h` exceeds `n_req`, trim from `routine` first.
-Draw with a recorded random seed. For Externally audited, the operating team does not pick the sample.
+   If `|P_h| >= 2` and tier is `high_impact`, set `n_h = max(n_h, 2)`, without taking a stratum above `|P_h|`.
+3. If the sum of `n_h` exceeds `n_req`, trim from `routine` first, then `near_exception`, then `high_impact`, never reducing a sampled stratum below 1 while the sum still exceeds `n_req`.
+4. If the sum of `n_h` is below `n_req`, add leftover draws to `high_impact` first, then `near_exception`, then `routine`, without exceeding `|P_h|`.
+
+Draw with a recorded random seed.
 
 **Coverage:**
 
@@ -422,7 +478,7 @@ Declining human-action rate is still recorded. It cannot raise a level while cov
 | R3.1 Necessary, not sufficient | APS 3+ and other unattended claims need the existing human-action bar **and** `SMR`, drift, and coverage bars. |
 | R3.2 Frozen intent | Outcome quality for these gates uses epoch-open criteria, even if live operators now accept a wider band. |
 | R3.3 Drift is a defect | A drift fail counts as a defect under [D5](../../decisions/0005-priority-defects-cost-speed.md) and blocks the unattended claim. |
-| R3.4 Label does not lift the cap | Self-reported shops may publish. They still cannot claim APS 3+ without meeting `n_req` for the Self-reported row. |
+| R3.4 Same sample bar for every label | Every shop uses the same `n_req`. Self-reported shops may publish. They still cannot claim APS 3+ unless `C >= 1.0` on that fixed `n_req`. Labels change who draws and scores the sample, not the sample-size gate. |
 
 ### Audit checks (Critique 3)
 
@@ -463,8 +519,11 @@ If `H_total = 0`, the run has no coordination surface. Record `HDR = n/a` and sk
 - two constituents wait on each other with no timeout recovery
 
 ```
-DLR = R_dl / R_total
+If R_total = 0: DLR = n/a
+Else: DLR = R_dl / R_total
 ```
+
+If `R_total = 0`, the window has no runs to score. Record `DLR = n/a`. A level or trend claim that needs `DLR` cannot pass on that window.
 
 ### Contradictory-action rate (`CAR`)
 
@@ -489,7 +548,7 @@ CRA = mean(CRA_run) over completed runs in W
 
 A 4-step path with 4 attempts has `CRA_run = 1`. The same path with 10 attempts has `CRA_run = 2.5`.
 
-Failed runs that never complete still count attempts in the numerator of a companion defect Y (run completion). `CRA` itself is computed on completed runs so shops cannot hide storms by dropping failures. Incomplete runs remain defects on the existing completion / restart signals ([README](../../README.md) APS level 2).
+`CRA` measures retry amplification on completed runs. Failed or incomplete runs are caught by the companion completion/restart defect Y, so shops cannot hide storms by dropping failures. Incomplete runs remain defects on the existing completion / restart signals ([README](../../README.md) APS level 2).
 
 ### Level bars (starting values)
 
@@ -573,8 +632,8 @@ Point-in-time level 1-2 claims can proceed without Critique 2 checks. They still
 | Hardening evidence | Self-reported | Harness-measured | Externally audited |
 |--------------------|---------------|------------------|--------------------|
 | Epoch record and fingerprints | Operator writes the log | Harness stores hashes and mix | Independent party recomputes hashes |
-| Critique 2 trials | Operator runs freeze, transfer, replay and records counts | Harness logs `G_*`, operator ids, artifact hashes | Independent party runs or witnesses trials |
-| Critique 3 audit sample | Operator draws `n_req` with a recorded seed | Harness draws the stratified sample | Independent party owns seed and labels |
+| Critique 2 trials | Operator runs freeze, Check B (two-operator or solo replay), and artifact replay, then records counts | Harness logs `G_*`, operator ids, artifact hashes; compounding claims at this label need two-operator Check B | Independent party runs or witnesses trials, including two-operator transfer |
+| Critique 3 audit sample | Operator draws the fixed `n_req` with a recorded seed | Harness draws the same fixed `n_req` as a stratified sample | Independent party owns seed and labels; `n_req` stays the same |
 | Critique 4 rates | Operator keeps a handoff and attempt log | Harness records traces | Independent party recomputes from traces |
 
 A shop may climb on Self-reported evidence ([D11](../../decisions/0011-assurance-labels.md)). Missing hardening evidence still fails the **level claim rules** in this draft. The label only describes how the evidence was gathered.
@@ -599,7 +658,7 @@ A shop may climb on Self-reported evidence ([D11](../../decisions/0011-assurance
 Questions for Richard and Atlas to settle when talking this through:
 
 1. **Epoch thresholds:** Are `U >= 0.10` and `D_mix >= 0.20` the right domain-shift triggers, and should volume-only change stay inside the same epoch on the D4 changing-demand dimension?
-2. **Human-craft bars:** Is `HCS <= 0.30` the right cap, and must Check B always use a second human operator (with compounding blocked when only one operator exists)?
+2. **Human-craft bars:** Is `HCS <= 0.30` the right cap, and is the Self-reported solo-operator substitute (7-day time-away or artifact-only replay) strong enough for compounding claims?
 3. **Missing-audit cap:** When `C < 1.0`, should APS be capped at level 2, or may a shop claim APS 3 with a published coverage gap?
 4. **Coordination bars:** Should Process and Agent share the APS numeric limits in the Critique 4 table, or should only APS use those four Ys as level gates?
 5. **Reset cooldown:** After a valid re-baseline, are 3 consecutive windows the right wait before compounding or other trend gates can pass again?
