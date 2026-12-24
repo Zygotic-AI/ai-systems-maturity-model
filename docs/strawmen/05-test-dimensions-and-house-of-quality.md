@@ -251,9 +251,10 @@ P_j = S_j / E_j
 2. Keep D5 order: if any defect-class Y misses the bar, rank with defect weights still at 9. Do not chase cycle time first.
 3. Optional gap filter: set `W_i = 0` for Ys that already meet the **next** level bar. Weights still cannot waive a level disqualifier ([D9](../../decisions/0009-weights-and-levels.md)).
 4. Compute `S_j` for every CTP.
-5. Apply the prerequisite rule.
+5. Apply the prerequisite rule. Rank only eligible CTPs.
 6. Rank eligible CTPs by `S_j`. If two scores are equal, pick the higher `P_j` (lower effort).
-7. Take the top 2. Change those levers. Re-measure whole-system Ys.
+7. If two eligible CTPs are still tied on both `S_j` and `P_j`, prefer the prerequisite that unlocks the highest-`S_j` blocked CTP.
+8. Take the top 2 as a two-step wave when the first pick is a prerequisite: sequence that prerequisite first, then the newly unlocked top-`S_j` CTP second. If the first pick unlocks no blocked CTP, take the next eligible CTP from the ranking. Change those levers. Re-measure whole-system Ys.
 
 `P_j` is a sequencing aid. It does not rewrite `S_j`, and it does not change a level bar.
 
@@ -270,7 +271,7 @@ Default `P_j` values, for review:
 | Curated knowledge bases | 174 | 2 | 87.0 |
 | Sandbox / production isolation | 217 | 3 | 72.3 |
 
-The pick rule ranks by `S_j` first, so memory and gates still lead the default list. `P_j` breaks ties and shows why a low-effort prerequisite can start first.
+The pick rule ranks by `S_j` first, so memory and gates still lead the default list. `P_j` breaks an `S_j` tie. A remaining `S_j` and `P_j` tie prefers the prerequisite that unlocks the highest-`S_j` blocked CTP.
 
 ---
 
@@ -348,8 +349,10 @@ S_memory = 9*9 + 9*3 + 9*9 = 81 + 27 + 81 = 189
 
 ### 5.4 Top 2 improvements
 
-1. **Onboarding / context-loading processes.** Prerequisite for memory. Highest `P_j` among the 135 group. Gives the agent a standing load of domain context, so guidance on repeat work can fall.
-2. **Structured memory.** Highest `S_j` (189). After context-loading names what must persist, memory is the lever that makes "context persists" true on the next run.
+Eligible ranking after the prerequisite rule: Structured memory is blocked (`Prerequisite met? = No`). Onboarding / context-loading and ADRs / decision records tie at `S_j = 135` and `P_j = 135.0`.
+
+1. **Onboarding / context-loading processes.** Tied with ADRs at `135 / 135.0`. The prerequisite-unlock tie-breaker prefers Onboarding, because it unlocks Structured memory (`S_j = 189`), the highest-`S_j` blocked CTP. Gives the agent a standing load of domain context, so guidance on repeat work can fall.
+2. **Structured memory.** Two-step wave: after Onboarding lands, memory becomes eligible and is the newly unlocked top-`S_j` CTP (`S_j = 189`). Memory is the lever that makes "context persists" true on the next run.
 
 Then re-measure:
 
