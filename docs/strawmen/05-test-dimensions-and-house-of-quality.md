@@ -146,6 +146,8 @@ Shops may change these weights ([D9](../../decisions/0009-weights-and-levels.md)
 
 Price-based cost stays out of this first matrix. D5 ranks non-price cost units before price.
 
+Area 5 class weights `9 / 3 / 1` and Area 2 default class weights `0.60 / 0.30 / 0.10` both enforce [D5](../../decisions/0005-priority-defects-cost-speed.md) priority: defects, then cost, then speed. `9 / 3 / 1` is the standard House of Quality ordinal scale for ranking improvements. Area 2's `0.60 / 0.30 / 0.10` are normalized fractional weights for per-Y gap ranking. Neither scale changes a level bar ([D9](../../decisions/0009-weights-and-levels.md)).
+
 ### 4.3 Relationship strength
 
 Each cell `R_ij` uses the classic House of Quality scale:
