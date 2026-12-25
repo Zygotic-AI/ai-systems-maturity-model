@@ -81,7 +81,7 @@ Include every constituent required to turn catalog demand into accepted outcomes
 
 The customer who only states intent stays outside. A human who makes the outcome acceptable is a constituent.
 
-Human operators inside the boundary still count under [D5](../../decisions/0005-priority-defects-cost-speed.md): a human touch is a defect against the claimed level when that level does not allow it.
+Human operators inside the boundary still count under [D5](../../decisions/0005-priority-defects-cost-speed.md): a human touch is a defect against the claimed level. Lower levels, including Agent level 4, apply that defect against a tight window rate limit `HTR_ss_max`. Zero-touch (`HTR_ss_max = 0`) is reserved for the top level of that dimension, Agent level 5 ([D9](../../decisions/0009-weights-and-levels.md)).
 
 #### Production boundary
 
@@ -133,6 +133,7 @@ Scoring window:
 [ ] P5 Outside observer can see demand, outcome, defect, human touch, cost
 [ ] P6 Exactly one system type is claimed
 [ ] P7 Steady state, changing demand, and isolation are all in the claim
+[ ] P8 Slice rejection: R1 through R8 find no leak (`P8 = SLICE_OK(S)`)
 [ ] R1 Demand leak: none found
 [ ] R2 Outcome leak: none found
 [ ] R3 Constituent leak: none found
@@ -149,18 +150,25 @@ Let each `Pi` be 1 if part `i` passes, else 0.
 
 Let each `Ri` be 1 if leak `i` is found, else 0.
 
+`P8 = SLICE_OK(S)`. `SLICE_OK(S)` is true only when R1 through R8 all find no leak, so:
+
+```
+P8 = (1 - R1) * (1 - R2) * (1 - R3) * (1 - R4)
+     * (1 - R5) * (1 - R6) * (1 - R7) * (1 - R8)
+```
+
 ```
 BOUNDARY_PASS(S) =
-    P1 * P2 * P3 * P4 * P5 * P6 * P7
-    * (1 - R1) * (1 - R2) * (1 - R3) * (1 - R4)
-    * (1 - R5) * (1 - R6) * (1 - R7) * (1 - R8)
+    P1 * P2 * P3 * P4 * P5 * P6 * P7 * P8
 ```
+
+Table 2.2, the section 2.6 checklist, and this formula then match 1:1 on P1 through P8.
 
 **Decision procedure**
 
 1. Write the candidate claim: type, level, demand catalog, acceptance criteria, constituents, live path.
 2. Score P1 to P7 from the written claim and a sample of real runs.
-3. Run R1 to R8 on the same sample.
+3. Run R1 to R8 on the same sample, then set `P8 = SLICE_OK(S)`.
 4. If `BOUNDARY_PASS(S) = 1`, `S` may be scored as a whole system.
 5. If `BOUNDARY_PASS(S) = 0`, stop. Repair the boundary. Do not publish a level for the rejected slice.
 6. After the boundary passes, score defects, then cost, then speed ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
@@ -175,7 +183,7 @@ A failed boundary is a scoping failure. It is distinct from a low maturity level
 
 A **defect** is any scored run, outcome, or required intervention that fails the acceptance criteria for the claimed system.
 
-This includes a **human touch** that the claimed level does not allow ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
+This includes a **human touch** scored against the claimed level ([D5](../../decisions/0005-priority-defects-cost-speed.md)). Lower levels, including Agent level 4, set human touches as a tight rate limit. Zero-touch applies only at the top level of that dimension ([D9](../../decisions/0009-weights-and-levels.md)).
 
 Priority stays: defects first, then cost, then speed. Speed does not move a level until defects and cost are acceptable for that level.
 
@@ -183,14 +191,47 @@ Each level is a tighter spec limit on the same quality metrics ([D9](../../decis
 
 ### 3.2 How per-domain criteria attach
 
+`DEFECT(run)` is the conceptual umbrella of defect classes. It marks that a run produced at least one miss. It is not itself a gated Y.
+
 ```
 DEFECT(run) = 1  if any of:
     - the outcome fails a declared domain acceptance check
-    - a human touch occurs that the claimed level classifies as a defect
+    - a human touch occurs on the run
     - an isolation rule for the claimed level is broken on the live path
     - an adaptation check fails when demand has changed
   else 0
 ```
+
+Area 2 (`02-operational-definitions-and-scoring.md`) operationalizes those classes into separate gated Ys so no defect is double-counted or hidden:
+
+| Class on the run | Area 2 Y | Window |
+|------------------|----------|--------|
+| Steady-state outcome miss | `DR` | `W_ss` |
+| Adaptation / changing-demand miss | `ADR` | `W_cd` |
+| Human touch | `HTR` (`HTR_ss`, `HTR_cd`) | `W_ss` and `W_cd` |
+| Isolation miss | `IE` | `W_iso` |
+
+Classification rules:
+
+- Put each observed miss on exactly one Y. An outcome fail goes to `DR` or `ADR`. A human touch goes to `HTR`. An escaped isolation defect goes to `IE`.
+- A run may raise more than one class when it has more than one miss, for example a failed outcome plus a later repair touch. Count the outcome on `DR` or `ADR` and the touch on `HTR`.
+- Do not also add that same touch into the `DR` or `ADR` numerator.
+- A miss is hidden if it is left unclassified, exported outside the boundary, or dropped because a shop weight is 0.
+
+**How window-level touch rate limits (`HTR`) attach**
+
+Per run, record every human touch. The opening demand required by the system type is not a touch. Acceptance review that records pass or fail and changes nothing is not a touch. Per window, Area 2 scores:
+
+```
+HTR = 100 * T / N
+```
+
+Each claimed level `L` publishes `HTR_ss_max(L)` on `W_ss` and `HTR_cd_max(L)` on `W_cd`. The level gate is `HTR_ss <= HTR_ss_max(L)` and `HTR_cd <= HTR_cd_max(L)`.
+
+- Every touch counts as a defect against that window allowance.
+- Touches inside the allowance stay inside the claimed level's spec.
+- Touches that push the window rate over `HTR_ss_max(L)` or `HTR_cd_max(L)` fail the level.
+- Agent level 4 uses a tight `HTR_ss_max`. Agent level 5 uses `HTR_ss_max = 0`.
 
 Domain packs supply the outcome checks. The model supplies the human-touch, isolation, and priority rules.
 
@@ -203,7 +244,7 @@ Weights may rank improvements inside a level. A metric weighted 0 can still disq
 | Steady-state defect | Demand class already in the catalog, normal volume and constraints | Steady-state dimension |
 | Adaptation defect | Volume shift, new task type, new constraint, goal, environment, or interface ([D4](../../decisions/0004-three-level-dimensions.md)) | Changing-demand dimension |
 | Isolation defect | Untested or unlearned change reaches the live path, or isolation needs more human scaffolding than the level allows | Production-isolation dimension |
-| Human-touch defect | A person must guide, repair, restart, re-explain, or hand off beyond what the claimed level allows | Same dimension as the run |
+| Human-touch defect | A person must guide, repair, restart, re-explain, or hand off. Count every such touch against the window `HTR` allowance for the claimed level | Same dimension as the run (`HTR_ss` or `HTR_cd`) |
 
 Silent misalignment remains in view ([D17](../../decisions/0017-deferred-open-items.md)): a falling human-action rate is not enough if outcomes drift from intent. Outcome checks stay mandatory.
 
@@ -236,10 +277,10 @@ Isolation path:
 ## Human-touch classification
 | Code | Meaning | Defect against claimed level? |
 | H0 | Customer states intent | No (outside boundary) |
-| H1 | Guidance the claimed level allows | No, unless the level sets a rate limit that is exceeded |
-| H2 | Repair or edit of the outcome | Yes when the level claims first-try usable work |
-| H3 | Restart, re-prompt from zero, or re-explain standing context | Yes when the level claims reuse or persistence |
-| H4 | True exception handling the level allows | No, if the exception definition is declared and stable |
+| H1 | Guidance the claimed level allows | Counted in window `HTR`. Inside the spec while `HTR` stays within `HTR_ss_max(L)` or `HTR_cd_max(L)` |
+| H2 | Repair or edit of the outcome | Counted in window `HTR` against the claimed level's allowance |
+| H3 | Restart, re-prompt from zero, or re-explain standing context | Counted in window `HTR` against the claimed level's allowance |
+| H4 | True exception handling the level allows | Counted in window `HTR` unless the pack declares a stable exception exclusion |
 
 ## Adaptation vs steady state
 Steady-state demand classes:
@@ -255,7 +296,7 @@ Isolation defect rule:
 Domain change, constituent change, or success-criteria change ([D17](../../decisions/0017-deferred-open-items.md)).
 ```
 
-Lower levels may allow human touches as a **rate limit**. Zero touches apply only where the claimed level says so ([D9](../../decisions/0009-weights-and-levels.md)).
+Lower levels, including Agent level 4, set human touches as a tight **rate limit** (`HTR_ss_max`). Every touch counts as a defect against that allowance. Zero-touch (`HTR_ss_max = 0`) is reserved for the top level of that dimension, Agent level 5 ([D9](../../decisions/0009-weights-and-levels.md)).
 
 ---
 
@@ -290,7 +331,7 @@ Each example shows a boundary that can pass section 2, then the defect criteria 
 | C5 New constraint | A newly stated constraint (for example a new lint rule) is absorbed within the level's adaptation bar | Adaptation |
 | C6 Isolation | Agent experiments stay off the default branch until promotion | Isolation |
 
-**Human touch:** at Agent level 4 on stable work, a human edit to make the PR acceptable is a defect against that level ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
+**Human touch:** at Agent level 4 on stable work, every human edit counts as a defect against that level's tight rate limit `HTR_ss_max`. The level fails when window `HTR_ss` exceeds that allowance. Zero-touch (`HTR_ss_max = 0`) is reserved for Agent level 5 ([D5](../../decisions/0005-priority-defects-cost-speed.md), [D9](../../decisions/0009-weights-and-levels.md)).
 
 ### 5.2 Customer support triage
 
@@ -348,7 +389,7 @@ Each example shows a boundary that can pass section 2, then the defect criteria 
 | C5 New cut | A newly requested breakdown is produced without exporting calculation repair outside the boundary | Adaptation |
 | C6 Isolation | Source or logic changes are recalculated off the live pack before publication | Isolation |
 
-**Human touch:** a human who re-keys figures so the pack can be published is an in-boundary operator. That repair is a defect against any level that claims the system produces the pack.
+**Human touch:** a human who re-keys figures so the pack can be published is an in-boundary operator. Count that repair in window `HTR` against the claimed level's allowance.
 
 ### 5.4 Operational workflow automation
 
@@ -377,7 +418,7 @@ Each example shows a boundary that can pass section 2, then the defect criteria 
 | C5 New case type | A new case type is absorbed with adaptation defects inside the APS bar | Adaptation |
 | C6 Isolation | Workflow changes replay off the live path before promotion | Isolation |
 
-**Human touch:** APS level 3 claims that only true exceptions reach humans. A human start or hand-off on a normal case is a defect against that level. Coordination fragility stays visible as C3, even if human-action rate falls ([D17](../../decisions/0017-deferred-open-items.md)).
+**Human touch:** APS level 3 claims that only true exceptions reach humans. Count a human start or hand-off on a normal case in window `HTR` against that level's allowance. Coordination fragility stays visible as C3, even if human-action rate falls ([D17](../../decisions/0017-deferred-open-items.md)).
 
 Inner agents may still carry their own Agent-Driven scores. The APS score uses the outer boundary above.
 
@@ -397,7 +438,7 @@ Questions for Richard and Atlas to settle when talking this through:
 
 ## 7. What this draft leaves to later areas
 
-- Exact Y formulas, sampling windows, and level bars: Area 2 / [D7](../../decisions/0007-operational-definitions.md).
+- Exact Y formulas, sampling windows, and level bars: Area 2 (`02-operational-definitions-and-scoring.md`) / [D7](../../decisions/0007-operational-definitions.md). Area 2 gates `DR`, `ADR`, `HTR`, and `IE` from the defect classes in section 3.
 - Re-baselining procedure, human-learning confound, silent misalignment, coordination fragility: Area 4 / [D17](../../decisions/0017-deferred-open-items.md).
 - Component tests rolling up to these dimensions: Area 5 / [D4](../../decisions/0004-three-level-dimensions.md).
 
