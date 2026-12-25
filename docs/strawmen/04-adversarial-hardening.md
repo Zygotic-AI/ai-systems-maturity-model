@@ -8,7 +8,8 @@
 | **Issue** | [#10 Area 4: Model hardening against the four adversarial critiques](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/10) |
 | **Decision** | [D17](../../decisions/0017-deferred-open-items.md) item 2 (founding adversarial critiques) |
 | **Depends on** | [D3](../../decisions/0003-whole-system-external-measurement.md), [D4](../../decisions/0004-three-level-dimensions.md), [D5](../../decisions/0005-priority-defects-cost-speed.md), [D7](../../decisions/0007-operational-definitions.md), [D9](../../decisions/0009-weights-and-levels.md), [D11](../../decisions/0011-assurance-labels.md), [D13](../../decisions/0013-compounding-performance-levels.md) |
-| **Related open work** | Per-domain defect criteria and system boundary ([D8](../../decisions/0008-system-scope-test-open.md), [D17](../../decisions/0017-deferred-open-items.md) item 1); operational Y formulas (roadmap v0.3.0) |
+| **Related open work** | Per-domain defect criteria and system boundary ([D8](../../decisions/0008-system-scope-test-open.md), [D17](../../decisions/0017-deferred-open-items.md) item 1); Area 2 windows and formulas ([Issue #8](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/8), [PR #35](https://github.com/Zygotic-AI/ai-systems-maturity-model/pull/35)); Area 3 APS compounding ([Issue #9](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/9), [PR #37](https://github.com/Zygotic-AI/ai-systems-maturity-model/pull/37)) |
+| **Locked review cuts (2026-12-25)** | APS stays at **4 levels**. Compounding starts at **APS Level 2**. APS Levels 2-3 may still be human-assisted. **APS Level 4** requires system-owned compounding, including Check B operator transfer. Assurance labels stay the three [D11](../../decisions/0011-assurance-labels.md) names only. |
 
 This document proposes scoring rules, triggers, formulas, and audit checks. It does not change level tables, decision records, or `README.md`. Numbers below are starting bars for review.
 
@@ -38,9 +39,11 @@ These conventions apply to all four critiques.
 ### Units and windows
 
 - **Outcome:** one completed unit of demand scored against acceptance criteria ([D3](../../decisions/0003-whole-system-external-measurement.md)).
-- **Scoring window `W`:** the last 50 completed outcomes in the current baseline epoch, or every completed outcome if fewer than 50 exist.
-- **Trend claim:** any gate that uses a slope (guidance falling, human-action rate falling, compounding) needs at least 30 outcomes in the current epoch.
-- **Baseline window `W0`:** the first scoring window after an epoch opens. Later windows compare to `W0` and to the prior window in the same epoch.
+- **Canonical default windows (Area 2):** ordinary level scoring uses Area 2's proposed defaults ([Issue #8](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/8), [PR #35](https://github.com/Zygotic-AI/ai-systems-maturity-model/pull/35)):
+  - **`W_ss`:** last 30 calendar days of steady-state completed demands, minimum 20 completed demands.
+  - **`W_tr`:** ordered recurring demands in one domain inside `W_ss`, minimum 8 completed demands.
+- **Hardening trend-stability window `W_hard`:** re-baselining checks and trend-stability gates use a stricter minimum: the last 50 completed outcomes in the current baseline epoch, and at least 30 outcomes in that epoch. This stricter bar applies **only** when evaluating re-baselining or trend-stability gates. It does not replace `W_ss` or `W_tr` for ordinary level scoring.
+- **Baseline window `W0`:** the first scoring window after an epoch opens. Later windows compare to `W0` and to the prior window in the same epoch. For trend-stability and re-baseline gates, `W0` and later windows use `W_hard`.
 
 ### Measurement discipline
 
@@ -54,7 +57,7 @@ Human interaction remains a defect against the level being claimed ([D5](../../d
 
 ### Assurance labels
 
-Labels stay as in [D11](../../decisions/0011-assurance-labels.md): **Self-reported**, **Harness-measured**, **Externally audited**. A label is never a gate. Hardening rules change **what evidence a claimed level needs**, not who may publish a self-reported result.
+Labels stay as in [D11](../../decisions/0011-assurance-labels.md): **Self-reported**, **Harness-measured**, **Externally audited**. Those three names are the only assurance labels in this draft. A label is never a gate. Hardening rules change **what evidence a claimed level needs**, not who may publish a self-reported result.
 
 | Label | Minimum evidence for a hardening check |
 |-------|----------------------------------------|
@@ -108,9 +111,11 @@ Public results must show `epoch_id`. Two results with different `epoch_id` value
 
 ### Trigger A: domain shift
 
+Re-baselining checks use `W_hard`.
+
 Let `M_e(i)` be demand-class share at epoch open.
-Let `M_w(i)` be demand-class share in the current window.
-Let `U` be the share of window outcomes whose demand class was absent at epoch open.
+Let `M_w(i)` be demand-class share in the current `W_hard` window.
+Let `U` be the share of `W_hard` outcomes whose demand class was absent at epoch open.
 
 **Total-variation mix distance:**
 
@@ -187,9 +192,16 @@ Until per-domain defect criteria are settled ([D17](../../decisions/0017-deferre
 
 **Claim under attack:** declining guidance on an Agent (or declining re-specification on Prompt or Process) can be the human writing better prompts, not the system improving. Learning-over-time claims need the same constituents and an external check ([D17](../../decisions/0017-deferred-open-items.md)). [D13](../../decisions/0013-compounding-performance-levels.md) already proposes that what compounds must shift from the human to the system.
 
-**Hardening intent:** a compounding or "system learned" claim passes only if most of the gain survives frozen prompts, a second operator, and durable system artifacts.
+**Hardening intent:** a compounding or "system learned" claim passes only if most of the gain survives frozen prompts, a second operator, and durable system artifacts, except where this draft explicitly allows human-assisted compounding.
 
-Applies wherever compounding is required: Prompt level 3+, Process level 4+, Agent level 3+ ([D13](../../decisions/0013-compounding-performance-levels.md)). Also applies to Process level 5 and Agent level 5 "improves from its own outcomes" signals ([README](../../README.md)).
+Applies wherever compounding is required: Prompt level 3+, Process level 4+, Agent level 3+ ([D13](../../decisions/0013-compounding-performance-levels.md)), and APS Level 2+ under the locked review cuts below. Also applies to Process level 5 and Agent level 5 "improves from its own outcomes" signals ([README](../../README.md)).
+
+**APS compounding cuts used by this draft** (locked review decisions, 2026-12-25; Area 3):
+
+- APS has **4 levels**.
+- Compounding starts at **APS Level 2**.
+- **APS Levels 2-3:** human-assisted compounding is allowed. Record `HCS`, `OTR`, and Check C. Do not fail the compounding gate solely because Check B fails.
+- **APS Level 4:** compounding must be **system-owned**. Check B operator transfer is required, and `SLS = 1`.
 
 ### Frozen pack
 
@@ -206,7 +218,7 @@ Live work may still allow ordinary operator prompting. The frozen trial is a sep
 
 On a held-out set of recurring tasks (`n >= 20`) drawn from demand classes present in the current epoch:
 
-- `G_live` = mean guidance volume on live work in window `W` (operator may edit prompts)
+- `G_live` = mean guidance volume on live work in `W_ss` (operator may edit prompts). Trend-stability checks of that live series use `W_hard`.
 - `G_frozen` = mean guidance volume on the frozen-pack trial
 
 Guidance volume uses the same unit the shop already uses for that system type (prompt tokens, instruction count, or re-specification events). The unit must stay fixed inside the epoch ([D7](../../decisions/0007-operational-definitions.md)).
@@ -299,6 +311,18 @@ List durable artifacts written during the claimed learning window:
 
 If the only artifact is the operator's private notes or memory, Check C fails.
 
+### Shared operator-swap vocabulary with Area 3
+
+Area 3 names absorption-cost ratios for the same operator-swap question. Area 4 keeps `HCS`, `OTR`, and Check C as hardening checks. The mapping below is the shared vocabulary:
+
+| Area 4 check | Area 3 ratio | Shared meaning |
+|--------------|--------------|----------------|
+| `HCS` (Check A) | `HCI` (from `OSGR`) | How much of the apparent gain lived in operator craft. High `HCS` or high `HCI` means the human carried the result. |
+| `OTR` and Check B defect retention | `OSGR` and `QRR` | Operator transfer: replacement cost stays near the primary operator, and quality holds. Area 4 uses guidance volume. Area 3 uses absorption cost `A_k`. |
+| Check C artifact persistence | `GRR` | Later same-class work stays cheap because system artifacts, not private notes, carry the prior learning. |
+
+A shop may publish either form. A claimed system-owned compounding level must pass the Area 4 checks in this draft. Area 3 ratios are the matching absorption-cost reading of the same swap.
+
 ### Combined formula
 
 ```
@@ -308,22 +332,24 @@ SLS = 1  if (HCS <= 0.30) AND Check_B_pass AND (Check C passes)
 SLS = 0  otherwise
 ```
 
-**System-learning gate:** a compounding claim, or a level signal that says the system improved over time, requires:
+**System-learning gate:** a system-owned compounding claim, or a level signal that says the system improved over time, requires:
 
 - raw compounding or guidance-trend Y meets the level bar
 - `SLS = 1`
 - same `epoch_id`
 - same `constituent_fingerprint` (or a valid Trigger B reset already applied)
 
-If guidance fell and `SLS = 0`, attribute the gain to human craft. The compounding gate fails. The shop may still claim a lower level whose bars do not need compounding.
+This gate applies to Prompt 3+, Process 4+, Agent 3+, and APS Level 4. APS Levels 2-3 may claim human-assisted compounding without `SLS = 1`, provided Checks A-C are recorded.
+
+If guidance fell and `SLS = 0`, attribute the gain to human craft. A system-owned compounding gate fails. The shop may still claim a lower level whose bars do not need system-owned compounding.
 
 ### Scoring rules
 
 | Rule | Effect |
 |------|--------|
-| R2.1 Compounding attribution | Prompt 3+, Process 4+, Agent 3+ compounding requires `SLS = 1`. |
-| R2.2 Top-level learning | Process 5 and Agent 5 "improves from its own outcomes" requires `SLS = 1`. |
-| R2.3 Prompt craft is allowed at low levels | Prompt 1-2 and Agent 1-2 may improve through better human prompting. Record `HCS` when known. Do not treat that gain as system compounding. |
+| R2.1 Compounding attribution | Prompt 3+, Process 4+, Agent 3+, and APS 4 compounding requires `SLS = 1`. APS 2-3 compounding may be human-assisted; record `HCS`, `OTR`, and Check C. |
+| R2.2 Top-level learning | Process 5, Agent 5, and APS 4 "improves from its own outcomes" or system-owned compounding requires `SLS = 1`, including Check B operator transfer. |
+| R2.3 Prompt craft is allowed at low levels | Prompt 1-2, Agent 1-2, Process 1-3, and APS 1 may improve through better human prompting. APS 2-3 may still show human-assisted compounding. Record `HCS` when known. Do not treat APS 2-3 human-assisted gain as APS 4 system-owned compounding. |
 | R2.4 Constituent freeze | Checks A-C run inside one epoch. A Trigger B swap voids prior `SLS` until the checks are rerun. |
 | R2.5 Solo-operator Check B | A one-operator shop may pass Check B with `solo_replay`. That Check B evidence is Self-reported. Harness-measured and Externally audited compounding claims still need the two-operator path. |
 
@@ -357,7 +383,7 @@ Auditors score against this pack, not against the system's own success flag.
 ### Exception-definition drift
 
 Let `X0` be the set of exception labels at epoch open.
-Let `Xw` be the set of exception labels used in the current window.
+Let `Xw` be the set of exception labels used in the current `W_ss` window. Trend-stability checks of routing and human-action rate use `W_hard`.
 
 ```
 If |X0 ∪ Xw| = 0: J = 1.0
@@ -378,7 +404,7 @@ A drift fail is a defect. It also forces Critique 1 Trigger C if the shop edited
 
 ### Stratified random human audit
 
-**Population `P`:** outcomes in window `W` with no human action.
+**Population `P`:** outcomes in `W_ss` with no human action. Trend-stability checks of the no-human-action rate use `W_hard`.
 
 **Strata:** demand class × risk tier.
 
@@ -543,7 +569,7 @@ For each completed run, let `A_run` be total constituent attempts and `A_design`
 
 ```
 CRA_run = A_run / max(A_design, 1)
-CRA = mean(CRA_run) over completed runs in W
+CRA = mean(CRA_run) over completed runs in W_ss
 ```
 
 A 4-step path with 4 attempts has `CRA_run = 1`. The same path with 10 attempts has `CRA_run = 2.5`.
@@ -565,7 +591,7 @@ APS level 1 has no coordination bar in this draft beyond existing "human start o
 ### Non-degradation rule
 
 Let `Y_c` be any of `HDR`, `DLR`, `CAR`, `CRA`.
-Let `Y_c(W0)` be the epoch baseline and `Y_c(W)` the current window.
+Let `Y_c(W0)` be the epoch baseline and `Y_c(W)` the current window. Coordination non-degradation is a trend-stability gate, so `W0` and `W` use `W_hard`.
 
 **Degraded** if both are true:
 
@@ -617,15 +643,15 @@ Hardening rules attach to **level gates** and to **assurance evidence**. Labels 
 
 | Hardening rule | Prompt-Driven | Process-Driven | Agent-Driven | APS | D4 dimension most affected |
 |----------------|---------------|----------------|--------------|-----|----------------------------|
-| R1 epoch validity | All levels that publish a trend (3-4) | All levels that publish a trend (4-5) | All levels that publish a trend (3-5) | Levels 3-4 | Changing demand; steady state |
-| R1 cooldown after reset | Compounding claims at 3-4 | Compounding claims at 4-5 | Compounding claims at 3-5 | Trend claims at 3-4 | Changing demand |
-| R2 `SLS = 1` | Levels 3-4 | Levels 4-5 | Levels 3-5 | If APS compounding is later required ([D13](../../decisions/0013-compounding-performance-levels.md) open) | Steady state |
+| R1 epoch validity | All levels that publish a trend (3-4) | All levels that publish a trend (4-5) | All levels that publish a trend (3-5) | Levels 2-4 | Changing demand; steady state |
+| R1 cooldown after reset | Compounding claims at 3-4 | Compounding claims at 4-5 | Compounding claims at 3-5 | Compounding claims at 2-4 | Changing demand |
+| R2 `SLS = 1` | Levels 3-4 | Levels 4-5 | Levels 3-5 | Level 4 system-owned compounding. Levels 2-3 record Checks A-C; human-assisted compounding allowed | Steady state |
 | R3 `SMR` + drift + coverage | Not required | Level 5 if unattended outcomes are claimed | Level 5 if guidance is near zero | Levels 3-4 | Steady state |
 | R3 coverage cap | None | Caps level 5 unattended claims | Caps level 5 | Caps at level 2 | Steady state |
 | R4 coordination bars | Only if the prompt system hands off across tools as a scored whole | Levels 3-5 | Levels 3-5 | Levels 2-4 | Steady state; production isolation |
 | R4 non-degradation | Same as above | Levels 3-5 | Levels 3-5 | Levels 2-4 | Changing demand (scope growth) |
 
-Point-in-time level 1-2 claims can proceed without Critique 2 checks. They still need a valid epoch if they publish a later trend.
+Point-in-time claims below each type's compounding cut can proceed without Critique 2 checks. APS Level 2-3 compounding may proceed with recorded Checks A-C and human assistance. APS Level 4 needs `SLS = 1`. Trend claims still need a valid epoch.
 
 ### Assurance labels
 
@@ -648,7 +674,7 @@ A shop may climb on Self-reported evidence ([D11](../../decisions/0011-assurance
 | [D7](../../decisions/0007-operational-definitions.md) | Each new Y above has a definition and a formula. |
 | [D9](../../decisions/0009-weights-and-levels.md) | Hardening bars are fixed and conjunctive. Weights cannot buy a pass. |
 | [D11](../../decisions/0011-assurance-labels.md) | Labels describe evidence. They are not gates. |
-| [D13](../../decisions/0013-compounding-performance-levels.md) | Compounding gates add `SLS = 1` so a skilled operator cannot carry the system. |
+| [D13](../../decisions/0013-compounding-performance-levels.md) | Compounding gates add `SLS = 1` so a skilled operator cannot carry the system. This draft uses the 2026-12-25 locked APS cuts: 4 levels, compounding from Level 2, system-owned compounding at Level 4. Published D13 still lists APS placement as open until a later decision record. |
 | [D17](../../decisions/0017-deferred-open-items.md) | This draft is the proposed fold-in of the four critiques. |
 
 ---
@@ -678,3 +704,5 @@ Questions for Richard and Atlas to settle when talking this through:
 - [Why the model](../why-the-model.md)
 - [README](../../README.md)
 - [Decisions index](../../decisions/README.md)
+- Area 2 straw man: [Issue #8](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/8), [PR #35](https://github.com/Zygotic-AI/ai-systems-maturity-model/pull/35)
+- Area 3 straw man: [Issue #9](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/9), [PR #37](https://github.com/Zygotic-AI/ai-systems-maturity-model/pull/37)
