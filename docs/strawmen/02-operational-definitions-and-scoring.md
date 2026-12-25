@@ -56,7 +56,9 @@ These units apply to every Y in this draft.
 | Isolation `W_iso` | All production-bound changes in the same 30 days | 5 changes when the claimed level requires isolation above the floor |
 | Trend `W_tr` | Ordered recurring demands in one domain inside `W_ss` | 8 completed demands in that domain |
 
-If a window misses its minimum sample, the scorer records `insufficient sample` for that Y. The claimed level stays unconfirmed until the sample is met or the assurance rules in section 5 allow an Observed estimate.
+If a window misses its minimum sample, the scorer records `insufficient sample` for that Y. The claimed level stays unconfirmed until the sample is met or the assurance rules in section 5 allow a Self-reported estimate.
+
+**Canonical windows for Area 4.** These Section 2 defaults are the canonical measurement windows referenced by Area 4 hardening: `W_ss` is 30 days with a minimum of 20 completed demands, and `W_tr` is a minimum of 8 recurring demands in one domain. Area 4 trend and re-baseline checks use these windows unless a later decision record replaces them.
 
 **Defect (working rule until Area 1 lands)**
 
@@ -182,7 +184,7 @@ GV = G / N
 
 Where `G` is total guidance tokens. Count the opening prompt, constraints, examples, and later corrections. Exclude system outputs and tool traces.
 
-Observed scoring may count words and convert with `tokens ~= 1.3 * words` when a tokenizer is unavailable. Record the counting method.
+Self-reported scoring may count words and convert with `tokens ~= 1.3 * words` when a tokenizer is unavailable. Record the counting method.
 
 **Guidance Trend**
 
@@ -350,6 +352,8 @@ Shops may change these weights. Defaults follow [D5](../../decisions/0005-priori
 
 A weight of 0 removes a Y from the improvement ranking. The Y still gates the level if its bar fails ([D9](../../decisions/0009-weights-and-levels.md)).
 
+**Area 5 House of Quality scale.** The decimal class weights `0.60 / 0.30 / 0.10` are the same D5 priority as Area 5's standard `9 / 3 / 1` ordinal scale: defects, then cost, then speed. Area 2 uses the decimals for `RankScore_i`. Area 5 uses `9 / 3 / 1` as the House of Quality row weights. Both keep defects above cost above speed.
+
 ### 4.3 Exact gate formula
 
 For claimed level `L` of a chosen system type:
@@ -394,12 +398,14 @@ If the shop has no price sheet, skip `C_price` in ranking and keep non-price cos
 
 **CompoundingOK(L)** ([D13](../../decisions/0013-compounding-performance-levels.md)):
 
+Richard locked APS on 2026-12-25: APS stays at 4 levels. Compounding starts at APS level 2, as soon as the system has a component with a feedback loop that can be improved and added to. APS level 4 requires system-owned compounding. This draft scores that lock. Published [D13](../../decisions/0013-compounding-performance-levels.md) still records APS placement as open until a decision-record update.
+
 | Type | Compounding required from | Rule |
 |------|---------------------------|------|
 | Prompt-Driven | level 3 | `GT` declining on recurring domains, and `DR` holds or falls |
 | Process-Driven | level 4 | human intervention trend declining, and outcome quality holds or rises |
 | Agent-Driven | level 3 | `GT` declining on repeated domain work, and outcome quality holds or rises |
-| APS | open | do not apply a compounding gate until Area 3 settles placement |
+| APS | level 2 | from level 2, a feedback-loop component improves and is added to, with outcome quality held or rising; at level 4, that compounding is system-owned |
 
 ### 4.4 Proposed Agent-Driven bars (straw man)
 
@@ -575,22 +581,24 @@ The next work is changing-demand quality: isolate the new domain, add recovery, 
 
 ## 5. Assurance labels
 
-[D11](../../decisions/0011-assurance-labels.md) names three labels: **Self-reported**, **Harness-measured**, and **Externally audited**. Issue #8 asks for Observed vs Instrumented criteria. This draft maps those names and adds one intermediate tier so an individual can start with observation while an organization can audit telemetry.
+[D11](../../decisions/0011-assurance-labels.md) names exactly three labels: **Self-reported**, **Harness-measured**, and **Externally audited**. Issue #8 asks for Observed vs Instrumented criteria. This draft maps Observed to Self-reported and Instrumented to Harness-measured. Richard locked these three labels on 2026-12-25.
 
 A label never gates a level ([D11](../../decisions/0011-assurance-labels.md)).
 
 | D11 label | Issue #8 name | Who it serves |
 |-----------|---------------|---------------|
-| Self-reported | Observed | Individual expert scoring from daily work |
-| (intermediate, proposed) | Recorded | Team lead with a dated log and no full harness |
+| Self-reported | Observed | Individual expert scoring from daily work, including dated manual logs |
 | Harness-measured | Instrumented | Organization tracking Ys with telemetry |
 | Externally audited | Instrumented plus independent recompute | Comparability across shops |
 
-### 5.1 Observed (Self-reported)
+### 5.1 Self-reported
+
+Dated manual logs sit inside **Self-reported**. A shop may score from memory, a tally sheet, or a dated demand log. All of those paths stay inside Self-reported.
 
 **Allowed evidence**
 
 - Operator notes, memory of recent work, and a simple tally sheet
+- A dated manual log of demands, defects, touches, guidance, and isolation events
 - Word counts or estimated tokens
 - Pass/fail marks against a written acceptance rule
 
@@ -604,29 +612,15 @@ A label never gates a level ([D11](../../decisions/0011-assurance-labels.md)).
 | Written acceptance rule | required |
 | Window dates | required |
 
+When a dated log is kept, record demand id, domain, start, end, defect yes/no, touch count, guidance size, and usable yes/no, plus isolation change id, defects caught, and defects escaped. A Self-reported score that meets the Section 2 sample minima may use the default windows.
+
 **Rules**
 
 - Mark every estimated Y as estimated.
-- Publish the tally with the result.
-- Level claims above Agent 3, Process 4, or Prompt 3 should recommend a harness ([D11](../../decisions/0011-assurance-labels.md)). The recommendation is advisory.
+- Publish the tally or log with the result.
+- Level claims above Agent 3, Process 4, Prompt 3, or APS 2 should recommend a harness ([D11](../../decisions/0011-assurance-labels.md)). The recommendation is advisory.
 
-### 5.2 Recorded (intermediate, proposed)
-
-Use this tier when the shop keeps a dated log and still lacks automatic capture.
-
-**Minimum evidence**
-
-| Item | Minimum |
-|------|---------|
-| Steady-state completed demands | 20 |
-| Changing-demand completed demands | 10 |
-| Isolation changes | 5 |
-| Per-demand log fields | demand id, domain, start, end, defect yes/no, touch count, guidance size, usable yes/no |
-| Isolation log fields | change id, defects caught, defects escaped |
-
-Recorded results may use the default windows in section 2.
-
-### 5.3 Instrumented (Harness-measured)
+### 5.2 Harness-measured (Instrumented)
 
 **Required capture**
 
@@ -648,21 +642,23 @@ Recorded results may use the default windows in section 2.
 
 The harness measures the whole system from the outside ([D3](../../decisions/0003-whole-system-external-measurement.md)). Internal CTP telemetry may sit beside the Ys and stays advisory ([D6](../../decisions/0006-lss-ys-and-ctps.md)).
 
-### 5.4 Externally audited
+### 5.3 Externally audited
 
-- Instrumented evidence, plus
+- Harness-measured evidence, plus
 - An independent reviewer recomputes every gated Y from the raw log, and
 - The reviewer confirms the system boundary and acceptance rules.
 
-### 5.5 Label display
+### 5.4 Label display
 
-Publish:
+Publish one of:
 
 ```
-Agent-Driven, level 2, Recorded
+Agent-Driven, level 2, Self-reported
+Agent-Driven, level 2, Harness-measured
+Agent-Driven, level 2, Externally audited
 ```
 
-Keep the level and the label in separate fields. A high label on a low level is valid. A high level on an Observed label is valid for the shop's own improvement.
+Keep the level and the label in separate fields. A high label on a low level is valid. A high level on a Self-reported label is valid for the shop's own improvement.
 
 ---
 
@@ -678,7 +674,7 @@ Keep the level and the label in separate fields. A high label on a low level is 
 
 The current [README](../../README.md) lists condensed level lines and has no Next-level column. The defect still matters for v0.2.0 level pages and for any restored tables. Copy that tells a top-level system to "reach the next gate" sends the reader to a level the model does not define.
 
-Prompt-Driven tops out at level 4. APS tops out at level 4 today, with a possible fifth level still open ([D13](../../decisions/0013-compounding-performance-levels.md)). Those top rows need the same maintenance pattern once their tables exist.
+Prompt-Driven tops out at level 4. APS stays at 4 levels under the 2026-12-25 lock. Compounding starts at APS level 2, and APS level 4 requires system-owned compounding. Those top rows need the same maintenance pattern once their tables exist.
 
 ### 6.2 Replacement structure
 
@@ -723,7 +719,7 @@ The top row describes how to keep the level and how compounding is checked. It d
 
 1. Should Human Touch Rate stay a separate gated Y, or should over-allowance touches enter the Defect Rate numerator as well?
 2. Should v0.3.0 publish fixed numeric bars for every type and level, or publish formulas first and calibrate bars after the first scored shops?
-3. Should the public labels stay **Self-reported / Harness-measured / Externally audited**, with Observed / Recorded / Instrumented as aliases, or should the public names change?
+3. Should a Self-reported dated log keep the lighter section 5.1 sample minima, or use the Section 2 minima before a level claim?
 4. Is the proposed default window (30 days, 20 steady-state demands) the right gauge for both an individual expert and an organization?
 5. For Agent level 5 and Process level 5, is **Hold and compound** the right replacement for a next-level gate, including the maintenance checks from [D17](../../decisions/0017-deferred-open-items.md)?
 
@@ -732,7 +728,7 @@ The top row describes how to keep the level and how compounding is checked. It d
 ## 8. Out of scope for this straw man
 
 - System boundary test and per-domain defect dictionaries (Area 1, [D8](../../decisions/0008-system-scope-test-open.md))
-- APS compounding placement and a possible fifth APS level (Area 3, [D13](../../decisions/0013-compounding-performance-levels.md))
+- APS level-table copy (Area 3). This draft scores APS as 4 levels, with compounding from level 2 and system-owned compounding at level 4.
 - Full adversarial hardening: re-baselining procedure, human-learning confound tests, silent misalignment, coordination fragility (Area 4)
 - House of Quality CTP matrix (Area 5, [D9](../../decisions/0009-weights-and-levels.md))
 - Quick-start quiz, terms page, and prior-art comparison (Area 6)
