@@ -10,6 +10,8 @@
 
 This draft proposes public adoption surfaces and a clean split between published architecture principles and any organization's own SOP. Reviewers should treat every quiz threshold, glossary line, and comparison cell as a proposal to accept, edit, or reject.
 
+**Cross-PR alignment (Richard, 2026-12-25):** APS stays at **4 levels**, with compounding required from **APS Level 2** and system-owned compounding required at **APS Level 4**. Assurance labels are only **Self-reported**, **Harness-measured**, and **Externally audited**. Agent Level 4 uses a tight human-touch rate limit; zero-touch is reserved for Agent Level 5 ([D9](../../decisions/0009-weights-and-levels.md)).
+
 ## 1. Purpose and proposed public surfaces
 
 Area 6 is how a reader starts, shares language, and sees how this model sits next to prior art, without pulling a shop's internal runbooks into this repo.
@@ -25,7 +27,7 @@ Area 6 is how a reader starts, shares language, and sees how this model sits nex
 Rules that stay fixed while those pages are drafted:
 
 - Score one [system type](../../decisions/0014-system-types-not-ladder.md) at a time. No combined score.
-- Quiz results are **observed**. Assurance labels never gate access ([D11](../../decisions/0011-assurance-labels.md)).
+- Quiz results carry the **Self-reported** assurance label. Assurance labels never gate access ([D11](../../decisions/0011-assurance-labels.md)).
 - First mention of a locked term on any page links to the terms page ([D12](../../decisions/0012-terms-performance-compounding.md)).
 - This repo publishes implementation-agnostic principles. A shop's SOP stays outside this repo ([D16](../../decisions/0016-repo-carries-all-context.md)).
 
@@ -39,7 +41,7 @@ The quiz returns exactly this output shape:
 
 **Your type, your current level, the first gate you miss, and your top recommended next move.**
 
-Measuring that level's Ys later **confirms** the placement ([D10](../../decisions/0010-quick-start-quiz.md)). Until then the result carries the observed assurance label.
+Measuring that level's Ys later **confirms** the placement ([D10](../../decisions/0010-quick-start-quiz.md)). Until then the result carries the **Self-reported** assurance label.
 
 ### 2.2 Time box and question count
 
@@ -47,7 +49,7 @@ Measuring that level's Ys later **confirms** the placement ([D10](../../decision
 |-------|-----------|-------------|
 | Scope | 1 optional name field | 15 seconds |
 | Route to one type | 3 | 60 seconds |
-| Place the level | 6 to 8, depending on type | 3 minutes |
+| Place the level | 6 to 11, depending on type | 3 minutes |
 | Read the result | none | 45 seconds |
 
 If the user is unsure of type, routing may add one tie-break question. Still one type per run ([D10](../../decisions/0010-quick-start-quiz.md), [D14](../../decisions/0014-system-types-not-ladder.md)).
@@ -198,7 +200,7 @@ Compounding is required from level 4 ([D13](../../decisions/0013-compounding-per
 
 #### Agent-Driven (5 levels)
 
-Compounding is required from level 3 ([D13](../../decisions/0013-compounding-performance-levels.md)). A human touch on stable level 4 work is a defect against that level ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
+Compounding is required from level 3 ([D13](../../decisions/0013-compounding-performance-levels.md)). Agent Level 4 uses a tight steady-state touch rate limit (`HTR_ss_max`). Every human touch counts against that allowance; touches above it are defects ([D5](../../decisions/0005-priority-defects-cost-speed.md), [D9](../../decisions/0009-weights-and-levels.md)). Zero-touch (`HTR_ss_max = 0`) is reserved for Agent Level 5 ([D9](../../decisions/0009-weights-and-levels.md)).
 
 **A1.** Of the last 10 tasks, how many needed detailed instructions almost from scratch?
 
@@ -210,21 +212,25 @@ Compounding is required from level 3 ([D13](../../decisions/0013-compounding-per
 
 **A5.** On that repeated domain work, has guidance volume gone down over recent tasks? (yes / no / too early to tell)
 
-**A6.** Of the last 10 stable-domain outcomes, how many needed a human touch after the goal was stated?
+**A6.** Of the last 10 stable-domain outcomes, how many needed a human touch after the goal was stated? (0 / 1-2 / 3-5 / 6-8 / 9-10)
 
 **A7.** On stable work, is guidance near zero, with outcome quality holding or rising? (yes / no / too early to tell)
+
+Quiz mapping for the Area 2 bars: last-10 count 0 means `HTR_ss = 0`; count 1-2 is inside a tight allowance such as `HTR_ss_max = 20` per 100 outcomes.
 
 | Level | Gates (all must pass) | Miss if |
 |-------|----------------------|---------|
 | 1 | Agent produces multi-step or goal-driven work. | Out of scope for this type. |
 | 2 | A1 is 0-2 or 3-5 **and** A2 is 6-8 or 9-10 **and** A3 is recovers or asks. | Still needs detailed instructions almost every time, or restarts dominate. |
 | 3 | Level 2 met **and** A4 is yes **and** A5 is yes. | Context does not persist, or guidance on repeated domain work is not observed to decline. |
-| 4 | Level 3 met **and** A6 is 0-2. | Human touch rate on stable outcomes is still moderate or high. |
-| 5 | Level 4 met **and** A7 is yes. | Guidance is not near zero on stable work, or quality is not holding. |
+| 4 | Level 3 met **and** A6 is 0 or 1-2. | Human touch rate on stable outcomes is above the tight Level 4 allowance (`HTR_ss_max`). Touches inside the allowance stay inside the spec. Touches above it fail Level 4. |
+| 5 | Level 4 met **and** A6 is 0 **and** A7 is yes. | Stable work is not zero-touch (`HTR_ss_max = 0`), or guidance is not near zero, or quality is not holding. |
 
-#### Autonomous Production System (4 levels today)
+#### Autonomous Production System (4 levels)
 
-Compounding placement and a possible fifth level stay open ([D13](../../decisions/0013-compounding-performance-levels.md)). This quiz does **not** score a fifth APS level.
+APS has **4 levels**. This quiz does **not** score a fifth APS level.
+
+Compounding is required from **APS Level 2** and every higher APS level. Principle: compounding starts as soon as there is a component with a feedback loop that can be improved and added to. APS Level 2 is the first APS level with coordinated runs and defined exception routing, so that loop exists. **System-owned compounding** is required at **APS Level 4**: the compounding claim must survive an operator swap. [D13](../../decisions/0013-compounding-performance-levels.md) on `main` still lists APS placement as open; this straw man follows Richard's locked alignment of 2026-12-25.
 
 **X1.** Of the last 10 outcomes, how many needed a person to start the run or hand work to the next agent or process?
 
@@ -238,12 +244,16 @@ Compounding placement and a possible fifth level stay open ([D13](../../decision
 
 **X6.** When a new goal arrived recently, did quality hold, and did human involvement stay flat or fall? (yes / no / too early to tell)
 
+**X7.** On a recurring exception class or repeated coordinated run, is the cost of absorbing that class falling while outcomes hold? (yes / no / too early to tell)
+
+**X8.** If the usual operator is replaced by a competent operator who may use only the system's artifacts, does compounding still hold? (yes / no / too early to tell)
+
 | Level | Gates (all must pass) | Miss if |
 |-------|----------------------|---------|
 | 1 | Agents and processes exist and produce outcomes. | No coordinated production path. |
-| 2 | X2 is 6-8 or 9-10 **and** X3 is yes. | Restarts dominate, or exceptions have no defined route. |
-| 3 | Level 2 met **and** X1 is 0-2 **and** X4 is 6-8 or 9-10 **and** X5 is written and stable. | People still initiate or hand off most outcomes, or "true exception" is unwritten or drifting. |
-| 4 | Level 3 met **and** X6 is yes. | New goals still need rising human involvement, or quality does not hold. |
+| 2 | X2 is 6-8 or 9-10 **and** X3 is yes **and** X7 is yes. | Restarts dominate, exceptions have no defined route, or the feedback loop is not yet compounding. `too early to tell` fails Level 2 compounding. |
+| 3 | Level 2 met **and** X1 is 0-2 **and** X4 is 6-8 or 9-10 **and** X5 is written and stable **and** X7 is yes. | People still initiate or hand off most outcomes, "true exception" is unwritten or drifting, or compounding is not holding. |
+| 4 | Level 3 met **and** X6 is yes **and** X8 is yes. | New goals still need rising human involvement, quality does not hold, or compounding does not survive an operator swap. |
 
 X5 is a quiz guard for silent misalignment ([D17](../../decisions/0017-deferred-open-items.md)): a high "no human action" rate cannot claim APS level 3 if exception definitions are drifting.
 
@@ -277,7 +287,7 @@ X5 is a quiz guard for silent misalignment ([D17](../../decisions/0017-deferred-
      Report the lower of the two misses as "first gate you miss."
      Tie-break: defects and isolation before speed or polish (D5).
 9. next_move = lookup table in 2.8 for that first missed gate.
-10. assurance = observed
+10. assurance = Self-reported
 ```
 
 `max_level`: Prompt 4, Process 5, Agent 5, APS 4.
@@ -303,14 +313,14 @@ One move only in the required output line. Defects first, then cost, then speed 
 | Steady-state cap | Raise the usable rate on ordinary recurring work before claiming a higher level. |
 | Agent L2 | Give the agent a reusable task brief and a simple recovery path so fewer runs restart from zero. |
 | Agent L3 | Persist domain context so the next similar task does not need the same guidance again. |
-| Agent L4 | On stable work, stop touching the run after the goal is stated; treat leftover touches as defects. |
-| Agent L5 | Drive guidance on stable work toward zero only while outcome quality holds. |
-| APS L2 | Define exception routing and stop restarting coordinated runs from scratch. |
+| Agent L4 | On stable work, keep human touches inside the tight Level 4 allowance (`HTR_ss_max`). Count every touch against that allowance. Zero-touch is not required until Agent Level 5. |
+| Agent L5 | Drive stable work to zero human touch (`HTR_ss_max = 0`) and near-zero guidance, only while outcome quality holds. |
+| APS L2 | Define exception routing, stop restarting coordinated runs from scratch, and cheapen the next recurring exception class through that feedback loop. |
 | APS L3 | Write down what counts as a true exception, then remove routine human start and hand-off. |
-| APS L4 | On a new goal, keep quality stable while human involvement stays flat or falls. |
+| APS L4 | Make compounding system-owned so a new goal still lands with quality held after an operator swap. |
 | Changing-demand cap | After the next demand change, capture the patch in a reusable form instead of a one-off rescue. |
 | Isolation cap | Try the next change on a side path or sample before it touches live outcomes. |
-| Top level already observed | Confirm with measured Ys when ready. Optionally score a second system type. |
+| Top level already met | Confirm with measured Ys when ready. Optionally score a second system type. |
 
 After the four required fields, the result may list **defects to eliminate** for the missed level and 1-2 advisory CTPs ([D10](../../decisions/0010-quick-start-quiz.md), [D6](../../decisions/0006-lss-ys-and-ctps.md)). Those extras stay below the required four-line output.
 
@@ -320,7 +330,7 @@ Required block, always in this order:
 
 ```
 Your type: Agent-Driven
-Your current level: 2 (observed)
+Your current level: 2 (Self-reported)
 The first gate you miss: Level 3 needs guidance volume on repeated domain work to decline, and context to persist. You still restate the same constraints.
 Your top recommended next move: Persist domain context so the next similar task does not need the same guidance again.
 ```
@@ -328,7 +338,7 @@ Your top recommended next move: Persist domain context so the next similar task 
 Footer, always present:
 
 ```
-Assurance: observed. This is a starting level from observation, not a confirmed measurement.
+Assurance: Self-reported. This is a starting level from observation, not a confirmed measurement.
 Confirm later: measure this level's Ys (for example guidance volume and defect rate) when you add a harness.
 Types: this result is one type only. Score another type in a separate run. No combined score.
 ```
@@ -363,7 +373,7 @@ Output:
 
 ```
 Your type: Agent-Driven
-Your current level: 2 (observed)
+Your current level: 2 (Self-reported)
 The first gate you miss: Level 3 needs context to persist on repeated domain work. You still restate the same constraints.
 Your top recommended next move: Persist domain context so the next similar task does not need the same guidance again.
 ```
@@ -372,8 +382,8 @@ Your top recommended next move: Persist domain context so the next similar task 
 
 - It does not confirm a level. Measurement confirms ([D10](../../decisions/0010-quick-start-quiz.md)).
 - It does not apply shop weights or a House of Quality rank.
-- It does not score APS compounding or a fifth APS level.
-- It does not treat a skilled operator's prompt craft as system compounding ([D17](../../decisions/0017-deferred-open-items.md) human-learning confound). If the user says quality rose only because they got better at prompting, P5 / A5 / S6 / S7 cannot be yes for the **system**.
+- It does not score a fifth APS level. APS compounding is scored from Level 2; Level 4 requires system-owned compounding that survives an operator swap.
+- It does not treat a skilled operator's prompt craft as system compounding ([D17](../../decisions/0017-deferred-open-items.md) human-learning confound). If the user says quality rose only because they got better at prompting, P5 / A5 / S6 / S7 / X7 / X8 cannot be yes for the **system**.
 
 ## 3. Full Terms Page Draft (D12)
 
@@ -410,7 +420,8 @@ An **AI-based whole** that takes demand, produces outcomes, and can be judged fr
 
 **Compounding performance** means e/e that **keeps rising**, measured from the outside as each new kind of demand costs less guidance, information, and time to absorb than the last ([D12](../../decisions/0012-terms-performance-compounding.md)).
 
-- Required from Prompt level 3, Process level 4, and Agent level 3 ([D13](../../decisions/0013-compounding-performance-levels.md)). APS placement is open.
+- Required from Prompt level 3, Process level 4, and Agent level 3 ([D13](../../decisions/0013-compounding-performance-levels.md)).
+- APS: 4 levels. Compounding required from APS Level 2, because compounding starts as soon as there is a component with a feedback loop that can be improved and added to. System-owned compounding is required at APS Level 4 and must survive an operator swap.
 - Still meaningful when steady-state guidance is near zero, because the measure is the cost of absorbing the **next** kind of demand.
 - **Not this:** a one-time jump after a model swap; the human getting better at prompting while the system stays the same ([D17](../../decisions/0017-deferred-open-items.md)).
 
@@ -427,7 +438,9 @@ A **defect** is an outcome, run, or interaction that misses the acceptance bar f
 A **human touch** is a person starting, correcting, handing off, re-specifying, restarting, or otherwise intervening in a run.
 
 - At low levels, some touches are how the system works.
-- Against a claimed level, a touch the level does not allow is a **defect** ([D5](../../decisions/0005-priority-defects-cost-speed.md)). Example: a human touch on stable Agent level 4 work fails that level's spec.
+- Lower levels set human touches as a **rate limit**. Zero touches apply only at the top level for that dimension ([D9](../../decisions/0009-weights-and-levels.md)).
+- Agent Level 4 on stable work uses a tight allowance (`HTR_ss_max`). Every touch counts against that allowance. Touches above it are defects ([D5](../../decisions/0005-priority-defects-cost-speed.md)). Touches inside it stay inside the Level 4 spec.
+- Agent Level 5 is the zero-touch bar: `HTR_ss_max = 0`.
 - **Not this:** a separate priority category beside defects, cost, and speed.
 
 #### Guidance volume
@@ -459,21 +472,21 @@ A **human touch** is a person starting, correcting, handing off, re-specifying, 
 - Immature systems have only the live path. Higher levels mature change off that path, with less human scaffolding.
 - **Not this:** a specific staging product; a required vendor pipeline. The principle is isolation before live impact.
 
-#### Assurance label (observed vs instrumented)
+#### Assurance label
 
 An **assurance label** tells a reader how a result was obtained. A label is **never a gate** ([D11](../../decisions/0011-assurance-labels.md)).
 
-Proposed mapping for public copy:
+The model uses **only** these three labels:
 
-| Public short name | D11 label | Meaning |
-|-------------------|-----------|---------|
-| **Observed** | Self-reported | Placement from what people can see and recall. Quiz results use this label. |
-| **Instrumented** | Harness-measured | Ys and CTPs tracked with a measurement harness. |
-| **Externally audited** | Externally audited | A party outside the shop checked the instrumented result. |
+| Label | Meaning |
+|-------|---------|
+| **Self-reported** | Placement from what people can see and recall. Quiz results use this label. |
+| **Harness-measured** | Ys and CTPs tracked with a measurement harness. |
+| **Externally audited** | A party outside the shop checked the harness-measured result. |
 
-- Anyone may publish an observed result for their own improvement.
+- Anyone may publish a Self-reported result for their own improvement.
 - Higher levels should recommend putting a harness in place ([D11](../../decisions/0011-assurance-labels.md)).
-- **Not this:** a certification required before using the model; a substitute for meeting the level bars.
+- **Not this:** a certification required before using the model; a substitute for meeting the level bars; any fourth public label name.
 
 #### Re-baselining
 
@@ -502,7 +515,7 @@ Proposed mapping for public copy:
 - One canonical definition per term. README and level pages quote or link; they do not invent a second meaning.
 - First mention on any page links to the terms page ([D12](../../decisions/0012-terms-performance-compounding.md)).
 - If a later decision changes a definition, update the terms page in the same change.
-- Open items stay marked open: D8 boundary test, D17 defect criteria, APS compounding, guidance-volume formula.
+- Open items stay marked open: D8 boundary test, D17 defect criteria, guidance-volume formula. APS compounding placement follows the 2026-12-25 lock in this straw man until [D13](../../decisions/0013-compounding-performance-levels.md) is updated on `main`.
 
 ## 4. Prior-Art Comparison Blueprint (D17 item 4)
 
@@ -627,7 +640,7 @@ Publish here:
 
 Principle form: observable, tool-neutral, testable from outside.
 
-Example principle: "At Agent-Driven level 4 on stable work, a human touch after the goal is stated is a defect against that level."
+Example principle: "At Agent-Driven Level 4 on stable work, every human touch counts against the tight rate limit `HTR_ss_max`. Touches above that allowance fail the level. Zero-touch (`HTR_ss_max = 0`) is reserved for Agent Level 5."
 
 ### 5.3 What counts as internal SOP (outside this repo)
 
@@ -646,9 +659,9 @@ Example SOP line (stays in the shop): "On-call uses the support queue and the sa
 ### 5.4 Adoption path for a team
 
 1. Read the principles and terms in this repo.
-2. Run the quiz on one system type. Record an observed result.
+2. Run the quiz on one system type. Record a Self-reported result.
 3. Write or update **their** SOP so daily work can meet the next gate.
-4. Optionally add a harness and re-score with an instrumented label.
+4. Optionally add a harness and re-score with a Harness-measured label.
 5. Keep the SOP in the shop's own store. If a lesson is general, propose a principle or decision change here. Do not paste the SOP into this repo.
 
 ### 5.5 Boundary tests (use when editing public docs)
@@ -681,17 +694,20 @@ If any test fails, the sentence is SOP or private context. Keep it out.
 For Richard and Atlas to settle when talking this through:
 
 1. **Quiz routing:** If R1 names a type and R2/R3 point elsewhere, should the quiz keep the user's pick (this draft) or force a re-pick before placement?
-2. **Assurance names:** Should public copy use **observed / instrumented** as the short names, with D11's Self-reported / Harness-measured / Externally audited as the formal labels, or should the terms page keep only the D11 names?
-3. **APS quiz:** Until D13 settles compounding and a possible fifth level, should the APS quiz stop at today's four levels (this draft) and say compounding is unscored?
-4. **Prior-art first cut:** Publish the five frameworks in section 4.2 first, or start with a shorter set (for example DORA, an MLOps ladder, and NIST AI RMF)?
-5. **SOP examples:** Should the public repo include a clearly fake, tool-neutral illustration of the boundary, or only the rule with zero SOP-shaped examples?
+2. **Prior-art first cut:** Publish the five frameworks in section 4.2 first, or start with a shorter set (for example DORA, an MLOps ladder, and NIST AI RMF)?
+3. **SOP examples:** Should the public repo include a clearly fake, tool-neutral illustration of the boundary, or only the rule with zero SOP-shaped examples?
+4. **APS Level 2 quiz bar:** Is X7 (cheapening a recurring exception class) enough observed evidence of compounding at APS Level 2, or should Level 2 also require a written feedback-loop artifact?
+5. **Operator-swap substitute:** For a Self-reported APS Level 4 claim, may a solo expert use a time-away or artifact-only substitute when a second operator is unavailable?
 
 ## 8. Review checklist
 
 - [ ] Quiz stays within about five minutes and uses observation only.
 - [ ] Output always states type, current level, first missed gate, and top next move.
 - [ ] Types stay separate; no combined score.
-- [ ] Terms match D12, D4, D5, D11, and D17 without a second meaning.
+- [ ] Terms match D12, D4, D5, D9, D11, and D17 without a second meaning.
+- [ ] Assurance labels are only Self-reported, Harness-measured, and Externally audited.
+- [ ] APS quiz scores 4 levels, compounding from Level 2, and system-owned compounding at Level 4.
+- [ ] Agent Level 4 is a tight `HTR_ss_max` allowance; Agent Level 5 is `HTR_ss_max = 0`.
 - [ ] Prior-art pages compare capabilities without ranking unlike frameworks as one ladder.
 - [ ] Public principles stay tool-neutral; SOP stays outside this repo.
 - [ ] No em dash characters in shipped copy.
