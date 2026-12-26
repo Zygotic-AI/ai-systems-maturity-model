@@ -6,6 +6,27 @@ A model to measure where your system's quality stands today, and recommendations
 
 Decision-backed notes: [docs/why-the-model.md](docs/why-the-model.md). Full index: [decisions/README.md](decisions/README.md). Level wording without a recorded why: [releases/v0.1.1.md](releases/v0.1.1.md#items-with-no-recorded-reason-yet).
 
+## Start here
+
+**Adoption and reference**
+
+- [Quick-Start Quiz](docs/quiz.md) - observation-only placement in about five minutes ([D10](decisions/0010-quick-start-quiz.md), [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
+- [Terms](docs/terms.md) - shared vocabulary ([D12](decisions/0012-terms-performance-compounding.md))
+- [Prior-Art Comparisons](docs/prior-art/README.md) - how this model relates to CMMI, DORA, MLOps, enterprise AI maturity, NIST AI RMF ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
+- [Architecture Principles vs Internal SOP Boundary](docs/adoption-boundary.md) - what belongs in this repo vs your organization ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
+
+**Authoritative specifications** (`docs/specs/`, decided 2026-12-26)
+
+- [01 System boundary and defects](docs/specs/01-system-boundary-and-defects.md) ([D18](decisions/0018-system-boundary-and-defects.md))
+- [02 Operational definitions and scoring](docs/specs/02-operational-definitions-and-scoring.md) ([D19](decisions/0019-operational-definitions-and-scoring.md))
+- [03 APS compounding](docs/specs/03-aps-compounding.md) ([D20](decisions/0020-aps-compounding-and-operator-shift.md))
+- [04 Adversarial hardening](docs/specs/04-adversarial-hardening.md) ([D21](decisions/0021-adversarial-hardening-and-epochs.md))
+- [05 Test dimensions and House of Quality](docs/specs/05-test-dimensions-and-house-of-quality.md) ([D22](decisions/0022-test-dimensions-and-house-of-quality.md))
+
+**Assurance labels** (three only, never a gate): Self-reported, Harness-measured, Externally audited ([D11](decisions/0011-assurance-labels.md)).
+
+**Workshop history:** [D18](decisions/0018-system-boundary-and-defects.md) through [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md) are decided (2026-12-26) in [decisions/README.md](decisions/README.md). `docs/strawmen/` remains as historical workshop drafts, superseded by `decisions/0018`-`0023` and `docs/specs/`.
+
 ## Sound familiar?
 
 - "It gets me 80% there. I fix the rest."
@@ -43,11 +64,9 @@ See [why-the-model.md](docs/why-the-model.md#what-this-gives-you) for decision l
 
 ## How to get started
 
-1. Pick the type that matches your work (below) ([D14](decisions/0014-system-types-not-ladder.md)).
-2. Read its levels ([D4](decisions/0004-three-level-dimensions.md) dimensions; compounding cuts [D13](decisions/0013-compounding-performance-levels.md)).
-3. Find the first level you don't meet yet. That's your next step.
-
-Quick-start quiz coming soon ([D10](decisions/0010-quick-start-quiz.md)).
+1. Run the [Quick-Start Quiz](docs/quiz.md) or pick the type that matches your work (below) ([D14](decisions/0014-system-types-not-ladder.md)).
+2. Read its levels ([D4](decisions/0004-three-level-dimensions.md) dimensions; compounding cuts [D13](decisions/0013-compounding-performance-levels.md), APS detail [D20](decisions/0020-aps-compounding-and-operator-shift.md)). Authoritative bars and formulas live in [docs/specs/](docs/specs/01-system-boundary-and-defects.md).
+3. Find the first level you don't meet yet. That's your next step. Use [docs/terms.md](docs/terms.md) for definitions and label your result with one assurance label ([D11](decisions/0011-assurance-labels.md)).
 
 ## The four system types
 
@@ -88,16 +107,16 @@ From level 3: it must keep getting better ([compounding performance](#key-terms)
 4. Reliable from goals and constraints; proposes useful adjustments. Signal: human touch rate per outcome ([D5](decisions/0005-priority-defects-cost-speed.md)).
 5. Sustains and improves with minimal guidance. Signal: guidance volume near zero on stable work; outcome quality trend.
 
-### Autonomous Production System (4 levels today; fifth level open)
+### Autonomous Production System (4 levels)
 
 Agents and processes produce on their own; humans handle exceptions.
 
-Where compounding starts is still open; a fifth level is possible ([D13](decisions/0013-compounding-performance-levels.md)).
+Compounding is required from **level 2** onward; **level 4** requires system-owned compounding ([D20](decisions/0020-aps-compounding-and-operator-shift.md), [docs/specs/03-aps-compounding.md](docs/specs/03-aps-compounding.md)).
 
 1. Agents and processes exist; humans still initiate and hand off. Signal: percentage of outcomes needing human start or hand-off.
 2. Coordinated runs finish with defined exception routing. Signal: percentage of runs that complete without restart.
 3. Continuous outcomes; only true exceptions reach humans. Signal: percentage of outcomes with no human action.
-4. Maintains quality and adapts to new goals with declining human involvement. Signal: human action rate trend; adaptation time; outcome quality stability.
+4. Maintains quality and adapts to new goals with declining human involvement; compounding survives operator transfer at the assurance label you claim. Signal: human action rate trend; adaptation time; outcome quality stability.
 
 Each type is scored on its own. No overall score ([D14](decisions/0014-system-types-not-ladder.md)).
 
@@ -107,22 +126,23 @@ Each type is scored on its own. No overall score ([D14](decisions/0014-system-ty
 - **Performance** - e/e at a point in time ([D12](decisions/0012-terms-performance-compounding.md))
 - **Compounding performance** - e/e that keeps rising as each new demand type costs less guidance, information, and time to absorb than the last ([D12](decisions/0012-terms-performance-compounding.md), [D13](decisions/0013-compounding-performance-levels.md))
 
-Full terms page planned ([D12](decisions/0012-terms-performance-compounding.md)). Measurement priority: defects, then cost, then speed; human touches are defects against the level you claim ([D5](decisions/0005-priority-defects-cost-speed.md)).
+Full glossary: [docs/terms.md](docs/terms.md) ([D12](decisions/0012-terms-performance-compounding.md)). Measurement priority: defects, then cost, then speed; human touches are defects against the level you claim ([D5](decisions/0005-priority-defects-cost-speed.md)).
 
 ## Roadmap (proposed, not final)
 
+- **On main now** - [decisions D18-D23](decisions/README.md) (2026-12-26), [authoritative specs](docs/specs/01-system-boundary-and-defects.md), and adoption docs ([quiz](docs/quiz.md), [terms](docs/terms.md), [prior art](docs/prior-art/README.md), [SOP boundary](docs/adoption-boundary.md))
 - **v0.2.0** - per-system level pages in `docs/systems/`
-- **v0.3.0** - operational definitions and formulas
-- **v0.4.0** - component and system test dimensions
-- **Later** - quick-start quiz, House of Quality ranking, terms page, open items from [D17](decisions/0017-deferred-open-items.md)
+- **Later** - packaged release notes for spec adoption; remaining polish from [D17](decisions/0017-deferred-open-items.md) not covered by D18-D23
 
 ## Decisions
 
-[decisions/README.md](decisions/README.md) - records, status, links.
+[decisions/README.md](decisions/README.md) - records, status, links. [D18](decisions/0018-system-boundary-and-defects.md) through [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md) closed the deferred workshop items from [D17](decisions/0017-deferred-open-items.md) (2026-12-26).
 
 ## Repository layout
 
-- `docs/` - process and reference; [release process](docs/release-process.md), [why the model](docs/why-the-model.md)
+- `docs/` - process and reference; [release process](docs/release-process.md), [why the model](docs/why-the-model.md), [quiz](docs/quiz.md), [terms](docs/terms.md), [adoption boundary](docs/adoption-boundary.md), [prior art](docs/prior-art/README.md)
+- `docs/specs/` - authoritative specifications implementing D18-D22
+- `docs/strawmen/` - historical workshop drafts (superseded by `decisions/0018`-`0023` and `docs/specs/`)
 - `decisions/` - one record per decision; [index](decisions/README.md)
 - `releases/` - state and history per release; open the newest file for current state
 - `VERSION` - semver at repo root; matches latest release tag on `main`
