@@ -40,7 +40,7 @@ Provisional operator-transfer pass bars (`v0.3.0 provisional`): `OTR <= 1.25`, `
 
 - **Steady state:** Human action rate trend down; outcome quality stable against written acceptance rules.
 - **Changing demand:** `A_k` series compounds on new demand types; adaptation time trends down.
-- **Production isolation:** Coordinate failures stay inside defect limits as scope grows ([Area 3](../specs/03-aps-compounding.md)).
+- **Production isolation:** Coordination failures stay inside defect limits as scope grows ([Area 3](../specs/03-aps-compounding.md)).
 - **System-owned compounding:** `SLS = 1`; **`OTR <= 1.25`**; Check C passes; swap recorded (two-operator or documented `solo_replay` for Self-reported only).
 - **Next gate:** **Hold and compound.** No Level 5 in this model ([D20](../../decisions/0020-aps-compounding-and-operator-shift.md)).
 - **Maintenance:** Re-baseline on constituent or acceptance changes; coordination non-degradation on `W_hard`.

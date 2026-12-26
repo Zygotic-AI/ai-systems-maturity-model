@@ -16,7 +16,7 @@ You give a goal; an agent plans and does multi-step work ([system type](../terms
 4. **Windows:** `W_ss`, `W_cd`, `W_tr` per [Area 2](../specs/02-operational-definitions-and-scoring.md) (10-demand Self-reported floor on `W_ss`).
 5. **Compounding:** Required from **Level 3** (`GT` declining, quality held) ([D13](../../decisions/0013-compounding-performance-levels.md), `SLS = 1` for system-owned learning).
 6. **`HTR` vs `DR`:** Human touches never double-count in `DR` ([D19](../../decisions/0019-operational-definitions-and-scoring.md)).
-7. **Level 5 unattended / near-zero guidance:** `SMR` and **`C >= 1.0`** when claiming guidance near zero with unattended outcomes. **`C < 1.0` blocks Level 5** those claims ([Area 4](../specs/04-adversarial-hardening.md)).
+7. **Level 5 unattended / near-zero guidance:** `SMR` and **`C >= 1.0`** when claiming guidance near zero with unattended outcomes. **`C < 1.0` blocks Level 5 unattended claims** ([Area 4](../specs/04-adversarial-hardening.md)).
 
 ## Level overview
 
