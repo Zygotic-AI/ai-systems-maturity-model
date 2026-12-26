@@ -14,6 +14,7 @@ Decision-backed notes: [docs/why-the-model.md](docs/why-the-model.md). Full inde
 - [Terms](docs/terms.md) - shared vocabulary ([D12](decisions/0012-terms-performance-compounding.md))
 - [Prior-Art Comparisons](docs/prior-art/README.md) - how this model relates to CMMI, DORA, MLOps, enterprise AI maturity, NIST AI RMF ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
 - [Architecture Principles vs Internal SOP Boundary](docs/adoption-boundary.md) - what belongs in this repo vs your organization ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
+- [Per-system level pages](docs/systems/README.md) - operator-facing level guides for all four types ([D14](decisions/0014-system-types-not-ladder.md))
 
 **Authoritative specifications** (`docs/specs/`, decided 2026-12-26)
 
@@ -65,7 +66,7 @@ See [why-the-model.md](docs/why-the-model.md#what-this-gives-you) for decision l
 ## How to get started
 
 1. Run the [Quick-Start Quiz](docs/quiz.md) or pick the type that matches your work (below) ([D14](decisions/0014-system-types-not-ladder.md)).
-2. Read its levels ([D4](decisions/0004-three-level-dimensions.md) dimensions; compounding cuts [D13](decisions/0013-compounding-performance-levels.md), APS detail [D20](decisions/0020-aps-compounding-and-operator-shift.md)). Authoritative bars and formulas live in [docs/specs/](docs/specs/01-system-boundary-and-defects.md).
+2. Read its levels in [docs/systems/](docs/systems/README.md) ([D4](decisions/0004-three-level-dimensions.md) dimensions; compounding cuts [D13](decisions/0013-compounding-performance-levels.md), APS detail [D20](decisions/0020-aps-compounding-and-operator-shift.md)). Authoritative bars and formulas live in [docs/specs/](docs/specs/01-system-boundary-and-defects.md).
 3. Find the first level you don't meet yet. That's your next step. Use [docs/terms.md](docs/terms.md) for definitions and label your result with one assurance label ([D11](decisions/0011-assurance-labels.md)).
 
 ## The four system types
@@ -73,6 +74,8 @@ See [why-the-model.md](docs/why-the-model.md#what-this-gives-you) for decision l
 Judged on steady state, changing demand, and production isolation ([D4](decisions/0004-three-level-dimensions.md)).
 
 ### Prompt-Driven (4 levels)
+
+Level guide: [docs/systems/prompt-driven.md](docs/systems/prompt-driven.md)
 
 You prompt, the AI produces, you fix.
 
@@ -84,6 +87,8 @@ From level 3: it must keep getting better ([compounding performance](#key-terms)
 4. Same intent, equal or better results with shorter prompts. Signal: prompt length and edit rate trend down on stable domains.
 
 ### Process-Driven (5 levels)
+
+Level guide: [docs/systems/process-driven.md](docs/systems/process-driven.md)
 
 The AI works through defined steps.
 
@@ -97,6 +102,8 @@ From level 4: it must keep getting better ([compounding performance](#key-terms)
 
 ### Agent-Driven (5 levels)
 
+Level guide: [docs/systems/agent-driven.md](docs/systems/agent-driven.md)
+
 Agents take goals and do multi-step work.
 
 From level 3: it must keep getting better ([compounding performance](#key-terms), [D13](decisions/0013-compounding-performance-levels.md)).
@@ -108,6 +115,8 @@ From level 3: it must keep getting better ([compounding performance](#key-terms)
 5. Sustains and improves with minimal guidance. Signal: guidance volume near zero on stable work; outcome quality trend.
 
 ### Autonomous Production System (4 levels)
+
+Level guide: [docs/systems/autonomous-production-system.md](docs/systems/autonomous-production-system.md)
 
 Agents and processes produce on their own; humans handle exceptions.
 
@@ -130,8 +139,7 @@ Full glossary: [docs/terms.md](docs/terms.md) ([D12](decisions/0012-terms-perfor
 
 ## Roadmap (proposed, not final)
 
-- **On main now** - [decisions D18-D23](decisions/README.md) (2026-12-26), [authoritative specs](docs/specs/01-system-boundary-and-defects.md), and adoption docs ([quiz](docs/quiz.md), [terms](docs/terms.md), [prior art](docs/prior-art/README.md), [SOP boundary](docs/adoption-boundary.md))
-- **v0.2.0** - per-system level pages in `docs/systems/`
+- **v0.2.0 (in progress)** - [decisions D18-D23](decisions/README.md) (2026-12-26), [authoritative specs](docs/specs/01-system-boundary-and-defects.md), public adoption docs ([quiz](docs/quiz.md), [terms](docs/terms.md), [prior art](docs/prior-art/README.md), [SOP boundary](docs/adoption-boundary.md)), and operator [per-system level pages](docs/systems/README.md) ([releases/v0.2.0.md](releases/v0.2.0.md))
 - **Later** - packaged release notes for spec adoption; remaining polish from [D17](decisions/0017-deferred-open-items.md) not covered by D18-D23
 
 ## Decisions
@@ -141,6 +149,7 @@ Full glossary: [docs/terms.md](docs/terms.md) ([D12](decisions/0012-terms-perfor
 ## Repository layout
 
 - `docs/` - process and reference; [release process](docs/release-process.md), [why the model](docs/why-the-model.md), [quiz](docs/quiz.md), [terms](docs/terms.md), [adoption boundary](docs/adoption-boundary.md), [prior art](docs/prior-art/README.md)
+- `docs/systems/` - per-type level pages ([index](docs/systems/README.md))
 - `docs/specs/` - authoritative specifications implementing D18-D22
 - `docs/strawmen/` - historical workshop drafts (superseded by `decisions/0018`-`0023` and `docs/specs/`)
 - `decisions/` - one record per decision; [index](decisions/README.md)
