@@ -31,3 +31,7 @@ The adversarial pass on early level tables surfaced four gaps the public model s
 4. **Coordination fragility:** Coordination is not solved once early APS levels are reached. More agents and processes can increase coordination failures while autonomy metrics look better.
 
 Related open framing: a **defect** still needs per-domain acceptance criteria; level tables may name gates past the top level until copy is corrected in a later change.
+
+## Status update (2026-12-26)
+
+Items **1** through **4** and the four adversarial critiques are addressed by [D18](0018-system-boundary-and-defects.md) through [D23](0023-adoption-prior-art-and-sop-boundary.md). This record keeps the original deferral list and critique summary; use D18-D23 for authoritative decisions.

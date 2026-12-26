@@ -17,3 +17,7 @@ A **quick-start quiz** helps users begin:
 ## Why
 
 Observable questions lower the bar to start while still anchoring on external Ys before claiming a level. Richard did not want self-report blocked by audit ceremony; the quiz still points people at Ys they can measure when ready.
+
+## Status update (2026-12-26)
+
+Executable quiz rules (routing, gates, caps, output shape, APS four-level bars including X7, and solo replay for Self-reported APS Level 4) are **decided** in [D23](0023-adoption-prior-art-and-sop-boundary.md). This record keeps the original agreed direction; use D23 for the full rule set.
