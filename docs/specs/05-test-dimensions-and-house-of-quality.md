@@ -3,6 +3,8 @@
 | | |
 |---|---|
 | **Status** | Authoritative spec (decided 2026-12-26) |
+| **Authoritative since** | v0.2.0 |
+| **Calibration / tooling target** | v0.4.0 (House of Quality worksheet and calculator tooling). Normative test-dimension and ranking rules are live since v0.2.0; HoQ worksheet delivery follows the tooling target. |
 | **Implements** | [D22](../../decisions/0022-test-dimensions-and-house-of-quality.md) |
 
 **Issue:** [#11 Area 5: v0.4.0 component-to-system test dimensions and House of Quality ranking](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/11)
@@ -252,7 +254,7 @@ Raw `S_j` is impact. Sequence still needs effort, prerequisites, and (on a level
 
 **Eligible set:** drop any CTP whose prerequisite is unmet. Keep the prerequisite itself in the eligible set.
 
-**Gap filter (required when ranking a level climb, [D22](../../decisions/0022-test-dimensions-and-house-of-quality.md)):** set `W_i = 0` for any Y that already meets the **next** level's bar. Level gates stay fixed ([D9](../../decisions/0009-weights-and-levels.md)); the filter affects improvement ranking only. Zero weight does not waive a disqualifying fail.
+**Gap filter (required when ranking a level climb, [D22](../../decisions/0022-test-dimensions-and-house-of-quality.md)):** set `W_i = 0` for any Y that already meets the **next** level's bar. Any Y whose next-level gate is **`not shown`** or whose numeric next-level bar is not yet published stays active in the gap filter (`W_i` stays non-zero). Level gates stay fixed ([D9](../../decisions/0009-weights-and-levels.md)); the filter affects improvement ranking only. Zero weight does not waive a disqualifying fail.
 
 **Sequencing score**
 
