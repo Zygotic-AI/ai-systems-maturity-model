@@ -49,7 +49,7 @@ A candidate `S` counts as a whole AI system scored from the outside only when **
 | P2 | Outcomes against acceptance criteria | Each accepted demand produces an outcome that an outside observer can judge against declared acceptance criteria. |
 | P3 | Constituent enclosure | Every model, prompt, tool, memory store, process, agent, and in-boundary human operator required for those outcomes sits inside `S`. |
 | P4 | Production boundary | `S` names the live path where outcomes affect real work, and any isolation path used before promotion. |
-| P5 | External observability | **Catalog declared** (P1) plus **demand logged** when the assurance label requires it. For **Harness-measured** and **Externally audited**, each demand in the scoring window is logged with enough detail to recompute gated Ys from outside. For **Self-reported**, demand, outcome, defect, human touch, cost units, and (when claimed) isolation are observable from outside using the allowed Self-reported evidence in [Area 2](02-operational-definitions-and-scoring.md) section 5.1; any Y without that evidence is marked `not shown` and does not gate the level ([D11](../../decisions/0011-assurance-labels.md)). |
+| P5 | External observability | **Catalog declared** (P1) plus **demand logged** when the assurance label requires it. For **Harness-measured** and **Externally audited**, each demand in the scoring window is logged with enough detail to recompute gated Ys from outside. For **Self-reported**, demand, outcome, defect, human touch, cost units, and (when claimed) isolation are observable from outside using the allowed Self-reported evidence in [Area 2](02-operational-definitions-and-scoring.md) section 5.1; any Y without that evidence is marked `not shown` (which fails closed on that Y's gate in Area 2 rather than failing the boundary under [D11](../../decisions/0011-assurance-labels.md)). |
 | P6 | Type claim | `S` is claimed as exactly one type from [D14](../../decisions/0014-system-types-not-ladder.md): Prompt-Driven, Process-Driven, Agent-Driven, or Autonomous Production System (APS). |
 | P7 | Dimension coverage | The claim covers steady state, changing demand, and production isolation ([D4](../../decisions/0004-three-level-dimensions.md)). |
 | P8 | Slice rejection | `S` fails none of the anti-gaming tests in section 2.5. |
@@ -140,7 +140,7 @@ Scoring window:
 [ ] P2 Acceptance criteria exist for each catalog class
 [ ] P3 Constituent list includes models, prompts, tools, memory, processes, agents, in-boundary humans
 [ ] P4 Live path, isolation path (or "none"), and promotion rule are named
-[ ] P5 Outside observer can see demand, outcome, defect, human touch, cost (demand logged for Harness-measured and Externally audited; Self-reported uses Area 2 section 5.1 evidence, else `not shown` on Ys)
+[ ] P5 Outside observer can see demand, outcome, defect, human touch, cost (demand logged for Harness-measured and Externally audited; Self-reported uses Area 2 section 5.1 evidence, else `not shown` on Ys, fail-closed in Area 2, not a P5 failure under D11)
 [ ] P6 Exactly one system type is claimed
 [ ] P7 Steady state, changing demand, and isolation are all in the claim
 [ ] P8 Slice rejection: R1 through R8 find no leak (`P8 = SLICE_OK(S)`)
@@ -177,7 +177,7 @@ Table 2.2, the section 2.6 checklist, and this formula then match 1:1 on P1 thro
 **Decision procedure**
 
 1. Write the candidate claim: type, level, demand catalog, acceptance criteria, constituents, live path, and the assurance label.
-2. Score P1 to P7 from the written claim and a sample of real runs. For P5, apply **catalog declared** from P1, then **demand logged** only when the label is Harness-measured or Externally audited; for Self-reported, use Area 2 section 5.1 evidence and mark unmeasured Ys `not shown`.
+2. Score P1 to P7 from the written claim and a sample of real runs. For P5, apply **catalog declared** from P1, then **demand logged** only when the label is Harness-measured or Externally audited; for Self-reported, use Area 2 section 5.1 evidence and mark unmeasured Ys `not shown` (fail-closed on that Y in Area 2; the assurance label does not fail P5 or `BOUNDARY_PASS(S)` under [D11](../../decisions/0011-assurance-labels.md)).
 3. Declare one atomic outcome unit per catalog demand class at the outer boundary before any defect or touch rate.
 4. Run R1 to R8 on the same sample, then set `P8 = SLICE_OK(S)`.
 5. If `BOUNDARY_PASS(S) = 1`, `S` may be scored as a whole system.
