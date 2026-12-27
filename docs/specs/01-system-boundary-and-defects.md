@@ -82,7 +82,7 @@ Include every constituent required to turn catalog demand into accepted outcomes
 | Memory | Session, long-term, retrieval, and shared state the stack reads or writes |
 | Processes | Documented steps, gates, queues, and hand-offs |
 | Agents | Any agent that plans, acts, or coordinates on this path |
-| Human operators | Any person required to interpret, repair, restart, approve, or hand off so the outcome can meet acceptance criteria |
+| Human operators | Any person required to interpret, repair, restart, hand off, or act on a **mandatory in-path approval or promotion gate** so the run can proceed or reach live production. A **non-blocking post-outcome acceptance review** (pass/fail recorded after completion, path unchanged) does not by itself place a person inside as an operator constituent ([Area 2](02-operational-definitions-and-scoring.md) section 3.3). |
 
 The customer who only states intent stays outside. A human who makes the outcome acceptable is a constituent.
 
@@ -231,7 +231,7 @@ Classification rules:
 
 **How window-level touch rate limits (`HTR`) attach**
 
-Per run, record every human touch. The opening demand required by the system type is not a touch. Acceptance review that records pass or fail and changes nothing is not a touch. Per window, Area 2 scores:
+Per run, record every human touch. The opening demand required by the system type is not a touch. **Non-blocking post-outcome acceptance review** that records pass or fail after completion and changes nothing is not a touch. **Mandatory in-path approval or promotion gates** that block the run until a person acts are touches ([Area 2](02-operational-definitions-and-scoring.md) section 3.3). Per window, Area 2 scores:
 
 ```
 HTR = 100 * T / N

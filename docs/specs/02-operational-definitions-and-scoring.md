@@ -6,7 +6,8 @@
 
 | Field | Value |
 |-------|--------|
-| Target release | v0.3.0 |
+| Authoritative since | v0.2.0 |
+| Calibration / tooling target | v0.3.0 (calibrated numeric level tables for non-Agent system types) |
 | Depends on | [Area 1](01-system-boundary-and-defects.md) system boundary and per-domain defect criteria ([D18](../../decisions/0018-system-boundary-and-defects.md)) |
 
 ## 1. Purpose and scoring stance
@@ -29,7 +30,7 @@ These units apply to every Y in this spec.
 | Term | Operational meaning |
 |------|---------------------|
 | Demand | One request for an outcome from the system under score. |
-| Completed demand | A demand that reached accept, reject, or abandon. |
+| Completed demand | A demand that reached accept, reject, or abandon. Exclude demands withdrawn before completion as a logged duplicate or superseded demand ([Area 1](01-system-boundary-and-defects.md) section 3.4). |
 | Usable outcome | A completed demand that meets the declared acceptance criteria with no remaining open defect. |
 | Domain | A named class of recurring work (same intent family, same acceptance family). |
 | Steady-state demand | A demand whose domain is already in the system's declared operating set. |
@@ -49,6 +50,8 @@ These units apply to every Y in this spec.
 | Trend `W_tr` | Ordered recurring demands in one domain inside `W_ss` | 8 completed demands in that domain |
 
 If a window misses its minimum sample, the scorer records `insufficient sample` for that Y. The claimed level stays unconfirmed until the sample is met or the assurance rules in section 5 allow a Self-reported estimate.
+
+**`not shown` gate result.** Use `not shown` as the explicit gate result for any mandatory Y with no measurement in the scoring window. `not shown` cannot pass `Pass(L)`; scoring fails closed on that Y. The published level is the highest `L` whose mandatory gates are all shown and met. Every `not shown` mandatory Y must appear in the published blocking-gates list. Machine-readable scorecards may serialize `not shown` as `not-shown`.
 
 **Canonical windows for Area 4.** These section 2 defaults are the canonical measurement windows referenced by [Area 4](04-adversarial-hardening.md) hardening: `W_ss` is 30 days with a minimum of 20 completed demands, and `W_tr` is a minimum of 8 recurring demands in one domain. Area 4 trend and re-baseline checks use these windows unless a later decision record replaces them.
 
@@ -140,8 +143,12 @@ Where `T` is total human touches, `N` is completed demands, and `N_touched` is c
 **What does not count as a touch**
 
 - The opening demand statement required by the system type (a Prompt-Driven system starts with a prompt)
-- Acceptance review that records pass or fail and changes nothing
+- **Non-blocking post-outcome acceptance review:** records pass or fail after the outcome is complete and changes nothing on the path (not a human touch)
 - Work outside the scored system boundary
+
+**What counts as a touch (approval and promotion gates)**
+
+- **Mandatory in-path approval or promotion gate:** blocks the run from proceeding or reaching live production until a person acts (counts as a human touch and hand-off in `HTR`, and in human-interaction quiz gates such as `X1` when published)
 
 **How touches count as defects against the claimed level ([D5](../../decisions/0005-priority-defects-cost-speed.md))**
 
@@ -233,9 +240,11 @@ Where `D_caught` is defects caught in isolation, `D_escaped` is defects with pro
 
 Rules:
 
-- A defect found in isolation and fixed before promotion counts in `D_caught`.
+- **Isolation path evidence.** A claim that isolation is in use requires an off-live-path staging or review surface and a recorded pre-promotion check capable of blocking promotion.
+- A defect found in isolation and fixed before promotion counts in `D_caught` only when recorded as a pre-promotion defect event (not inferred from unlogged edits).
 - A defect found only after consumer impact counts in `D_escaped`.
-- If `D_caught + D_escaped = 0`, record `IE = 100` only when `N_changes` meets the isolation sample. Otherwise record `insufficient sample`.
+- If no pre-promotion defect events are recorded in `W_iso`, mark `IE` as `not shown` rather than `100`.
+- If `D_caught + D_escaped = 0` but pre-promotion defect events exist, record `IE = 100` only when `N_changes` meets the isolation sample. Otherwise record `insufficient sample`.
 - Higher levels isolate, test, learn, and promote with less human scaffolding ([D4](../../decisions/0004-three-level-dimensions.md)).
 
 ### 3.6 Cost Units
@@ -353,6 +362,8 @@ A weight of 0 removes a Y from the improvement ranking. The Y still gates the le
 
 For claimed level `L` of a chosen system type:
 
+When a mandatory Y is `not shown`, that Y fails closed: it cannot satisfy its comparison to `Bar(L)` and `Pass(L)` is false until the Y is shown. Walk-down still uses only levels whose mandatory gates are all shown; a `not shown` Y at the candidate level blocks that level even if other numeric gates would pass.
+
 ```
 PassDefects(L) =
     DR <= DR_max(L)
@@ -378,8 +389,9 @@ PassSpeed(L) =
 
 Pass(L) = PassSpeed(L)
          AND every required dimension sample is sufficient
+         AND no mandatory Y for level L is `not shown`
 
-Level = max { L | Pass(L) is true }
+Level = max { L | every mandatory gate for L is shown (not `not shown`) AND Pass(L) is true }
 If that set is empty, Level = 0 (Below Level 1)
 ```
 
@@ -430,6 +442,8 @@ Domain-calibrated bars (worked-example bugfix domain defaults; replace per shop)
 
 These four bars stay in the gate formula for every domain. Each shop replaces the numbers with its own domain calibration before claiming a level. Human-minute and defect bars can publish first because they compare across shops more cleanly.
 
+Until `v0.3.0` publishes numeric level tables for non-Agent system types, **Autonomous Production System (APS)** level claims are gated by the APS quiz mandatory gates plus [Area 3](03-aps-compounding.md) mandatory gates (`A_k`, operator transfer, written true exceptions) and [Area 4](04-adversarial-hardening.md) mandatory gates (coordination row, audit coverage `C`, `SMR`, epochs).
+
 ### 4.5 Improvement ranking inside a level
 
 After the level is assigned, rank gaps for the next level `L+1` (or for holding the top level):
@@ -450,12 +464,13 @@ Sort `RankScore_i` descending. That ordered list is the improvement queue. House
 
 1. Declare system type, boundary, domains, and acceptance rules.
 2. Choose assurance path (section 5) and collect the windows in section 2.
-3. Compute every Y with the formulas in section 3.
+3. Compute every Y with the formulas in section 3. Mark any mandatory Y without measurement as `not shown`.
 4. Start at the top level of that type and walk downward.
-5. Assign the highest `L` where `Pass(L)` is true. If no level passes, assign `Level = 0 (Below Level 1)`.
-6. Attach the assurance label.
-7. Rank gaps to the next bar with the shop's weights.
-8. Re-score after a constituent change or after more runs on the same domain ([D3](../../decisions/0003-whole-system-external-measurement.md)).
+5. Assign the highest `L` whose mandatory gates are all shown and `Pass(L)` is true. If no level passes, assign `Level = 0 (Below Level 1)`.
+6. Publish every `not shown` mandatory Y in the blocking-gates list for the assigned level.
+7. Attach the assurance label.
+8. Rank gaps to the next bar with the shop's weights.
+9. Re-score after a constituent change or after more runs on the same domain ([D3](../../decisions/0003-whole-system-external-measurement.md)).
 
 ### 4.7 Worked scoring example
 
@@ -607,6 +622,8 @@ Dated manual logs sit inside **Self-reported**. A shop may score from memory, a 
 | Window dates | required |
 
 When a dated log is kept, record demand id, domain, start, end, defect yes/no, touch count, guidance size, and usable yes/no, plus isolation change id, defects caught, and defects escaped. A Self-reported score that meets the Section 2 sample minima may use the default windows.
+
+**Drawing a sample from an artifact-based log.** When the scorer uses a Self-reported artifact-based log (not memory alone), draw the steady-state sample from the declared atomic outcome unit: take the 10 most recent completed units of that outcome unit inside the current 30-day window. If fewer than 10 such units exist, record `insufficient sample` for steady-state Ys that need the sample.
 
 **Rules**
 
