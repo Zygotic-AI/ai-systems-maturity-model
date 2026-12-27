@@ -243,8 +243,8 @@ Rules:
 - **Isolation path evidence.** A claim that isolation is in use requires an off-live-path staging or review surface and a recorded pre-promotion check capable of blocking promotion.
 - A defect found in isolation and fixed before promotion counts in `D_caught` only when recorded as a pre-promotion defect event (not inferred from unlogged edits).
 - A defect found only after consumer impact counts in `D_escaped`.
-- If no pre-promotion defect events are recorded in `W_iso`, mark `IE` as `not shown` rather than `100`.
-- If `D_caught + D_escaped = 0` but pre-promotion defect events exist, record `IE = 100` only when `N_changes` meets the isolation sample. Otherwise record `insufficient sample`.
+- If the pre-promotion check does not record check outcomes and defect events in `W_iso` (so `D_caught` cannot be observed), mark `IE` as `not shown` rather than `100`.
+- If the recorded pre-promotion check ran across `W_iso` and logged `D_caught + D_escaped = 0`, record `IE = 100` only when `N_changes` meets the isolation sample; otherwise record `insufficient sample`.
 - Higher levels isolate, test, learn, and promote with less human scaffolding ([D4](../../decisions/0004-three-level-dimensions.md)).
 
 ### 3.6 Cost Units
