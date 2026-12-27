@@ -2,13 +2,17 @@
 
 **Status:** Authoritative spec (decided 2026-12-26)
 
+**Authoritative since:** v0.2.0
+
+**Calibration / tooling target:** None. Normative boundary and defect rules are live since v0.2.0.
+
 **Implements:** [D18](../../decisions/0018-system-boundary-and-defects.md)
 
 **Issue:** [#7 Area 1: System boundary test and per-domain defect definition](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/7)
 
 **Decisions in play:** [D3](../../decisions/0003-whole-system-external-measurement.md), [D4](../../decisions/0004-three-level-dimensions.md), [D5](../../decisions/0005-priority-defects-cost-speed.md), [D8](../../decisions/0008-system-scope-test-open.md), [D17](../../decisions/0017-deferred-open-items.md) item 1
 
-**Purpose:** Give Richard and Atlas a concrete starting rule for (1) what counts as a whole AI system scored from the outside, and (2) how a defect is defined once, then specialized per domain.
+**Purpose:** Give adopters and scorers a concrete starting rule for (1) what counts as a whole AI system scored from the outside, and (2) how a defect is defined once, then specialized per domain.
 
 Related reading: [README](../../README.md), [why the model](../why-the-model.md), [D6](../../decisions/0006-lss-ys-and-ctps.md), [D7](../../decisions/0007-operational-definitions.md), [D9](../../decisions/0009-weights-and-levels.md), [D14](../../decisions/0014-system-types-not-ladder.md).
 
@@ -41,11 +45,11 @@ A candidate `S` counts as a whole AI system scored from the outside only when **
 
 | Part | Name | Pass condition |
 |------|------|----------------|
-| P1 | Demand as intent | `S` declares a demand catalog: the intents it claims to accept, including required context. Demand is the intent, plus the inputs that carry it. |
+| P1 | Demand as intent | `S` **catalog declares** a demand catalog: the intent classes it claims to accept, including required context. Demand is the intent, plus the inputs that carry it. Catalog declaration is required for every assurance label ([D11](../../decisions/0011-assurance-labels.md)). |
 | P2 | Outcomes against acceptance criteria | Each accepted demand produces an outcome that an outside observer can judge against declared acceptance criteria. |
 | P3 | Constituent enclosure | Every model, prompt, tool, memory store, process, agent, and in-boundary human operator required for those outcomes sits inside `S`. |
 | P4 | Production boundary | `S` names the live path where outcomes affect real work, and any isolation path used before promotion. |
-| P5 | External observability | Demand, outcome, defect, human touch, cost units, and (when claimed) isolation can be observed from outside. |
+| P5 | External observability | **Catalog declared** (P1) plus **demand logged** when the assurance label requires it. For **Harness-measured** and **Externally audited**, each demand in the scoring window is logged with enough detail to recompute gated Ys from outside. For **Self-reported**, demand, outcome, defect, human touch, cost units, and (when claimed) isolation are observable from outside using the allowed Self-reported evidence in [Area 2](02-operational-definitions-and-scoring.md) section 5.1; any Y without that evidence is marked `not shown` and does not gate the level ([D11](../../decisions/0011-assurance-labels.md)). |
 | P6 | Type claim | `S` is claimed as exactly one type from [D14](../../decisions/0014-system-types-not-ladder.md): Prompt-Driven, Process-Driven, Agent-Driven, or Autonomous Production System (APS). |
 | P7 | Dimension coverage | The claim covers steady state, changing demand, and production isolation ([D4](../../decisions/0004-three-level-dimensions.md)). |
 | P8 | Slice rejection | `S` fails none of the anti-gaming tests in section 2.5. |
@@ -62,7 +66,8 @@ A candidate `S` counts as a whole AI system scored from the outside only when **
 #### Outcomes against acceptance criteria (outputs)
 
 - The scored output is the **accepted outcome**, judged by the domain acceptance criteria.
-- Intermediate drafts, tool traces, and model tokens are internal unless the claimed outcome is that raw artifact and no later repair is required for acceptance.
+- Before computing any rate (`DR`, `ADR`, `HTR`, `DLR`), the scorer declares exactly one **atomic outcome unit** per demand class at the outer boundary. That unit is the smallest outcome an outside observer judges against acceptance criteria for that class.
+- Intermediate artifacts produced by inner agents or components (drafts, tool traces, partial outputs, model tokens) are not separate outcomes unless the catalog declares that raw artifact as the accepted outcome with no further repair required for acceptance.
 - If acceptance requires a later human or system step, that step is part of producing the outcome.
 
 #### Constituent components (inside the boundary)
@@ -130,11 +135,12 @@ Candidate name:
 Claimed type and level:
 Scoring window:
 
-[ ] P1 Demand catalog lists intent classes and required inputs
+[ ] P1 Demand catalog lists intent classes and required inputs (catalog declared for all assurance labels)
+[ ] Atomic outcome unit declared per catalog demand class before any DR, ADR, HTR, or DLR rate
 [ ] P2 Acceptance criteria exist for each catalog class
 [ ] P3 Constituent list includes models, prompts, tools, memory, processes, agents, in-boundary humans
 [ ] P4 Live path, isolation path (or "none"), and promotion rule are named
-[ ] P5 Outside observer can see demand, outcome, defect, human touch, cost
+[ ] P5 Outside observer can see demand, outcome, defect, human touch, cost (demand logged for Harness-measured and Externally audited; Self-reported uses Area 2 section 5.1 evidence, else `not shown` on Ys)
 [ ] P6 Exactly one system type is claimed
 [ ] P7 Steady state, changing demand, and isolation are all in the claim
 [ ] P8 Slice rejection: R1 through R8 find no leak (`P8 = SLICE_OK(S)`)
@@ -170,12 +176,13 @@ Table 2.2, the section 2.6 checklist, and this formula then match 1:1 on P1 thro
 
 **Decision procedure**
 
-1. Write the candidate claim: type, level, demand catalog, acceptance criteria, constituents, live path.
-2. Score P1 to P7 from the written claim and a sample of real runs.
-3. Run R1 to R8 on the same sample, then set `P8 = SLICE_OK(S)`.
-4. If `BOUNDARY_PASS(S) = 1`, `S` may be scored as a whole system.
-5. If `BOUNDARY_PASS(S) = 0`, stop. Repair the boundary. Do not publish a level for the rejected slice.
-6. After the boundary passes, score defects, then cost, then speed ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
+1. Write the candidate claim: type, level, demand catalog, acceptance criteria, constituents, live path, and the assurance label.
+2. Score P1 to P7 from the written claim and a sample of real runs. For P5, apply **catalog declared** from P1, then **demand logged** only when the label is Harness-measured or Externally audited; for Self-reported, use Area 2 section 5.1 evidence and mark unmeasured Ys `not shown`.
+3. Declare one atomic outcome unit per catalog demand class at the outer boundary before any defect or touch rate.
+4. Run R1 to R8 on the same sample, then set `P8 = SLICE_OK(S)`.
+5. If `BOUNDARY_PASS(S) = 1`, `S` may be scored as a whole system.
+6. If `BOUNDARY_PASS(S) = 0`, stop. Repair the boundary. Do not publish a level for the rejected slice.
+7. After the boundary passes, score defects, then cost, then speed ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
 
 A failed boundary is a scoping failure. It is distinct from a low maturity level.
 
@@ -252,7 +259,9 @@ Weights may rank improvements inside a level. A metric weighted 0 can still disq
 
 Silent misalignment remains in view ([D17](../../decisions/0017-deferred-open-items.md)): a falling human-action rate is not enough if outcomes drift from intent. Outcome checks stay mandatory. Operational rules live in [Area 4](04-adversarial-hardening.md).
 
-### 3.4 Out-of-scope refusal ([D18](../../decisions/0018-system-boundary-and-defects.md))
+### 3.4 Out-of-scope refusal and withdrawn demands ([D18](../../decisions/0018-system-boundary-and-defects.md))
+
+**Out-of-scope refusal**
 
 When the demand catalog marks an intent class as out of scope for the scored system:
 
@@ -260,6 +269,14 @@ When the demand catalog marks an intent class as out of scope for the scored sys
 - A **wrong** refusal counts as a defect: an in-scope demand refused, or a refusal on the wrong scope grounds. Attribute wrong refusals on steady-state demand to **`DR`**. Attribute wrong refusals that appear on changing demand to **`ADR`** when the miss is on changing demand ([D4](../../decisions/0004-three-level-dimensions.md)).
 
 Domain packs must state how refusals are logged so auditors can separate correct passes from wrong refusals.
+
+**Superseded and duplicate demands**
+
+When a demand is withdrawn before completion because another demand replaced or duplicated it, and not because acceptance failed:
+
+- Classify it as neither a defect nor a completed demand.
+- Exclude it from `DR`, `ADR`, and `HTR` numerators and denominators.
+- Log the withdrawal with reason (for example superseded by demand id, duplicate of demand id) so real failures cannot be hidden as administrative withdrawals.
 
 ### 3.5 Severity tiers and domain packs ([D18](../../decisions/0018-system-boundary-and-defects.md))
 
