@@ -2,6 +2,10 @@
 
 **Status:** Authoritative spec (decided 2026-12-26)
 
+**Authoritative since:** v0.2.0
+
+**Calibration / tooling target:** v0.3.0 (provisional operator-transfer bars and calibrated absorption baselines aligned with [Area 2](02-operational-definitions-and-scoring.md)). Normative compounding rules are live since v0.2.0.
+
 **Implements:** [D20](../../decisions/0020-aps-compounding-and-operator-shift.md)
 
 | | |
@@ -101,6 +105,8 @@ Level 3 still needs a written true-exception rule. A falling human-action rate i
 
 Level 4 still needs a coordination-failure check. More autonomy with more agents is not automatically a higher APS level ([D17](../../decisions/0017-deferred-open-items.md)).
 
+**Minimum observable for defined exception routing.** A shop has defined exception routing only when it publishes a written mapping from every declared failure or exception class to a named next handler (one table or linked rules). An operator must be able to resolve the next handler for each class without reconstructing the route from scratch.
+
 ### 4.3 Why the fifth level was rejected
 
 - **Feedback-loop principle:** compounding starts when a component can be improved and added to. APS Level 2 defined exception routing meets that test, the same way Process Level 4 detection and routing meets it.
@@ -163,6 +169,8 @@ Compounding holds when:
 ```
 
 Quality stays first. Speed does not lift a level while defects or cost fail the level bar ([D5](../../decisions/0005-priority-defects-cost-speed.md)).
+
+**Self-reported quiz vs formal confirmation (precedence boundary, [D23](../../decisions/0023-adoption-prior-art-and-sop-boundary.md)).** Observable **X7 = yes** (a named recurring exception class with observed absorption cost falling while outcomes hold) is sufficient for five-minute **Self-reported** quiz placement at APS Level 2. Formal APS Level 2 confirmation under this spec requires a measured `A_k` series on successive new demand types: if `A_k` is unmeasured, the gate result is **`not shown`** and formal confirmation **fails closed**; it cannot pass on **X7** alone.
 
 ### 5.3 Canonical operator-transfer test ([D20](../../decisions/0020-aps-compounding-and-operator-shift.md))
 
@@ -237,6 +245,12 @@ If the only durable learning sits in private notes or operator memory, Check C f
 ### 5.5 True exceptions and quality checks ([D20](../../decisions/0020-aps-compounding-and-operator-shift.md))
 
 From APS Level **3** upward, require a **written true-exception list** and an **independent quality check** before compounding or unattended-production trends can support a higher level ([D17](../../decisions/0017-deferred-open-items.md)).
+
+Defined exception routing at APS Level 2 uses the same minimum observable mapping as section 4.2: every declared failure or exception class names a next handler an operator can follow without reconstructing the route.
+
+**Independent quality check (minimum).** The authoritative minimum independent quality check is [Area 4](04-adversarial-hardening.md) Critique 3: **Frozen intent pack**, **Stratified random human audit**, and **External outcome verification** (including `SMR`, drift, and coverage `C`). Those checks gate unattended and high APS claims; this section does not relax them.
+
+**Written true-exception list (minimum fields).** Each entry names at least: an **`X0` class name** (aligned to the epoch-open exception taxonomy), the **trigger condition** that places a demand in that class, and the **required human action** when the trigger fires. A standalone template is deferred to **v0.3.0**; the list must still be written and auditable against frozen intent.
 
 ### 5.6 How the locus shifts by system type
 

@@ -43,14 +43,15 @@ An **AI-based whole** that takes demand, produces outcomes, and can be judged fr
 A **defect** is an outcome, run, or interaction that misses the acceptance bar for the work, including a [human touch](#human-touch) the claimed level does not allow ([D5](../decisions/0005-priority-defects-cost-speed.md), [D18](../decisions/0018-system-boundary-and-defects.md)).
 
 - Defects are first in the improvement order: defects, then cost, then speed.
-- Per-domain acceptance criteria remain open ([D17](../decisions/0017-deferred-open-items.md) item 1). Until they land, a shop states its bar in plain language and holds it steady for the scoring window.
+- Per-domain specialization uses the shared core in [Area 1](specs/01-system-boundary-and-defects.md) (sections 3 and 4). [D18](../decisions/0018-system-boundary-and-defects.md) settled the universal defect definition and per-domain template rules.
 - Human-touch misses are attributed to Human Touch Rate (`HTR`) gates, not double-counted inside Defect Rate (`DR`) ([D19](../decisions/0019-operational-definitions-and-scoring.md)).
 - **Not this:** a style preference that still meets the bar; a slower run that is otherwise acceptable (speed is third).
 
 ### Human touch
 
-A **human touch** is a person starting, correcting, handing off, re-specifying, restarting, or otherwise intervening in a run.
+A **human touch** is a person starting, correcting, handing off, re-specifying, restarting, or otherwise intervening in a run. A **mandatory in-path approval or promotion gate** (blocks the run until a person acts) counts as a touch and hand-off.
 
+- **Non-blocking post-outcome acceptance review** (pass/fail recorded after completion, path unchanged) is not a human touch ([Area 2](specs/02-operational-definitions-and-scoring.md) section 3.3).
 - At low levels, some touches are how the system works.
 - Lower levels set human touches as a **rate limit**. Zero touches apply only at the top level for that dimension ([D9](../decisions/0009-weights-and-levels.md)).
 - **Agent Level 4** on stable work uses a tight allowance (`HTR_ss_max`). Every touch counts against that allowance. Touches above it are defects ([D5](../decisions/0005-priority-defects-cost-speed.md), [D19](../decisions/0019-operational-definitions-and-scoring.md)). Touches inside it stay inside the Level 4 spec.

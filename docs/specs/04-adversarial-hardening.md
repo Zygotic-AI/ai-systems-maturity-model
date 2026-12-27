@@ -2,6 +2,10 @@
 
 **Status:** Authoritative spec (decided 2026-12-26)
 
+**Authoritative since:** v0.2.0
+
+**Calibration / tooling target:** v0.3.0 (provisional numeric level bars alongside [Area 2](02-operational-definitions-and-scoring.md)). Normative hardening and epoch rules are live since v0.2.0.
+
 **Implements:** [D21](../../decisions/0021-adversarial-hardening-and-epochs.md)
 
 | | |
@@ -31,8 +35,8 @@ These conventions apply to all four critiques ([D21](../../decisions/0021-advers
 ### Units and windows
 
 - **Outcome:** one completed unit of demand scored against acceptance criteria ([D3](../../decisions/0003-whole-system-external-measurement.md)).
-- **Canonical default windows (Area 2):** ordinary level scoring uses Area 2's proposed defaults ([Issue #8](https://github.com/Zygotic-AI/ai-systems-maturity-model/issues/8), [PR #35](https://github.com/Zygotic-AI/ai-systems-maturity-model/pull/35)):
-  - **`W_ss`:** last 30 calendar days of steady-state completed demands, minimum 20 completed demands.
+- **Canonical default windows ([Area 2](02-operational-definitions-and-scoring.md), authoritative since v0.2.0, [D19](../../decisions/0019-operational-definitions-and-scoring.md), [D21](../../decisions/0021-adversarial-hardening-and-epochs.md)):** ordinary level scoring uses:
+  - **`W_ss`:** last 30 calendar days of steady-state completed demands, minimum 20 completed demands for **Harness-measured** and **Externally audited**; 10 for **Self-reported**.
   - **`W_tr`:** ordered recurring demands in one domain inside `W_ss`, minimum 8 completed demands.
 - **Hardening trend-stability window `W_hard`:** re-baselining checks and trend-stability gates use a stricter minimum: the last 50 completed outcomes in the current baseline epoch, and at least 30 outcomes in that epoch. This stricter bar applies **only** when evaluating re-baselining or trend-stability gates. It does not replace `W_ss` or `W_tr` for ordinary level scoring.
 - **Baseline window `W0`:** the first scoring window after an epoch opens. Later windows compare to `W0` and to the prior window in the same epoch. For trend-stability and re-baseline gates, `W0` and later windows use `W_hard`.
@@ -84,6 +88,10 @@ Labels stay as in [D11](../../decisions/0011-assurance-labels.md): **Self-report
 ### Baseline epoch record
 
 Each scored system keeps an epoch log. One epoch is open at a time.
+
+**Missing epoch record (fail closed).** A system with no epoch record has no valid trend or compounding gate: trend-dependent gate results are **`not shown`** and fail closed. Point-in-time non-trend gates may still be evaluated when their bars do not require a slope inside an epoch.
+
+**Opening epoch 1 (first pilot).** Record the baseline epoch table with `epoch_id = 1`, `trigger = none`, `opened_at`, and the other required fields below, then collect `W0` forward inside that epoch. Do not backfill trend or compounding claims from outcomes that predate the open epoch.
 
 | Field | Required content |
 |-------|------------------|
@@ -157,7 +165,7 @@ Until per-domain defect criteria are settled ([D17](../../decisions/0017-deferre
 | R1.1 Same-epoch trends | Guidance trend, human-action trend, compounding, and "holds or rises" quality claims use only outcomes from the current `epoch_id`. |
 | R1.2 Missed mandatory trigger | If A, B, or C fired and the shop did not open a new epoch, trend Ys are **invalid**. Compounding gates fail. Level claims that need a trend cannot advance. |
 | R1.3 Cross-epoch comparison | Allowed only as a discontinuity note. A higher level after a reset is a new claim, not proof the system improved through the cut. |
-| R1.4 Cooldown | After a valid reset, trend-based gates need **3 consecutive scoring windows** inside the new epoch (**`v0.3.0 provisional`** alongside Area 2 bars). Point-in-time rates that do not need a slope may be claimed immediately when bars are met. |
+| R1.4 Cooldown | After a valid reset, trend-based gates need **3 consecutive scoring windows** inside the new epoch (**`v0.3.0 provisional`** alongside Area 2 bars). A **scoring window** is one non-overlapping `W_ss` window for ordinary level and compounding trend checks, or one non-overlapping `W_hard` window for hardening trend-stability checks, each fully inside the open epoch. Point-in-time rates that do not need a slope may be claimed immediately when bars are met. |
 
 
 ### Anti-gaming: hiding a regression by resetting
@@ -388,6 +396,8 @@ A drift fail is a defect. It also forces Critique 1 Trigger C if the shop edited
 ### Stratified random human audit
 
 **Population `P`:** outcomes in `W_ss` with no human action. Trend-stability checks of the no-human-action rate use `W_hard`.
+
+**Unknown unattended population (fail closed).** When no log separates unattended outcomes from human-touched outcomes, treat `|P|` as unknown and non-zero, set `C = 0`, and apply the C3.1 hard-cap at APS Level 2 and C3.2 blocking of Agent Level 5 and Process Level 5 unattended claims unless the shop demonstrates `|P| = 0` with a log that labels human touch on every outcome in `W_ss`.
 
 **Strata:** demand class × risk tier.
 

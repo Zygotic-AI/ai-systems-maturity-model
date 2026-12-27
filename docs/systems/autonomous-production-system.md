@@ -75,6 +75,8 @@ C = n_audited / n_req
 
 If `C < 1.0` while `|P| > 0`, **cannot claim APS 3 or 4** ([Area 4](../specs/04-adversarial-hardening.md)).
 
+When unattended population `|P|` is unknown because human touch is not logged on every outcome, treat `C = 0` (fail closed): APS is capped at Level 2 under Area 4 Critique 3 unless the shop shows `|P| = 0`.
+
 ## Levels 1-3 (headlines)
 
 - **Level 1:** Agents and processes exist; humans start or hand off most outcomes ([README](../../README.md)).
