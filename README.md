@@ -4,29 +4,7 @@ Improve the quality of your AI systems, from prompts to fully autonomous agents.
 
 A model to measure where your system's quality stands today, and recommendations on how to improve it.
 
-Decision-backed notes: [docs/why-the-model.md](docs/why-the-model.md). Full index: [decisions/README.md](decisions/README.md). Level wording without a recorded why: [releases/v0.1.1.md](releases/v0.1.1.md#items-with-no-recorded-reason-yet).
-
-## Start here
-
-**Adoption and reference**
-
-- [Quick-Start Quiz](docs/quiz.md) - observation-only placement in about five minutes ([D10](decisions/0010-quick-start-quiz.md), [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
-- [Terms](docs/terms.md) - shared vocabulary ([D12](decisions/0012-terms-performance-compounding.md))
-- [Prior-Art Comparisons](docs/prior-art/README.md) - how this model relates to CMMI, DORA, MLOps, enterprise AI maturity, NIST AI RMF ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
-- [Architecture Principles vs Internal SOP Boundary](docs/adoption-boundary.md) - what belongs in this repo vs your organization ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
-- [Per-system level pages](docs/systems/README.md) - operator-facing level guides for all four types ([D14](decisions/0014-system-types-not-ladder.md))
-
-**Authoritative specifications** (`docs/specs/`, decided 2026-12-26)
-
-- [01 System boundary and defects](docs/specs/01-system-boundary-and-defects.md) ([D18](decisions/0018-system-boundary-and-defects.md))
-- [02 Operational definitions and scoring](docs/specs/02-operational-definitions-and-scoring.md) ([D19](decisions/0019-operational-definitions-and-scoring.md))
-- [03 APS compounding](docs/specs/03-aps-compounding.md) ([D20](decisions/0020-aps-compounding-and-operator-shift.md))
-- [04 Adversarial hardening](docs/specs/04-adversarial-hardening.md) ([D21](decisions/0021-adversarial-hardening-and-epochs.md))
-- [05 Test dimensions and House of Quality](docs/specs/05-test-dimensions-and-house-of-quality.md) ([D22](decisions/0022-test-dimensions-and-house-of-quality.md))
-
-**Assurance labels** (three only, never a gate): Self-reported, Harness-measured, Externally audited ([D11](decisions/0011-assurance-labels.md)).
-
-**Workshop history:** [D18](decisions/0018-system-boundary-and-defects.md) through [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md) are decided (2026-12-26) in [decisions/README.md](decisions/README.md). `docs/strawmen/` remains as historical workshop drafts, superseded by `decisions/0018`-`0023` and `docs/specs/`.
+**Start in five minutes:** take the [Quick-Start Quiz](docs/quiz.md) (observation-only, no tracking tools needed) or read the [authoritative specs](docs/specs/01-system-boundary-and-defects.md).
 
 ## Sound familiar?
 
@@ -68,6 +46,26 @@ See [why-the-model.md](docs/why-the-model.md#what-this-gives-you) for decision l
 1. Run the [Quick-Start Quiz](docs/quiz.md) or pick the type that matches your work (below) ([D14](decisions/0014-system-types-not-ladder.md)).
 2. Read its levels in [docs/systems/](docs/systems/README.md) ([D4](decisions/0004-three-level-dimensions.md) dimensions; compounding cuts [D13](decisions/0013-compounding-performance-levels.md), APS detail [D20](decisions/0020-aps-compounding-and-operator-shift.md)). Authoritative bars and formulas live in [docs/specs/](docs/specs/01-system-boundary-and-defects.md).
 3. Find the first level you don't meet yet. That's your next step. Use [docs/terms.md](docs/terms.md) for definitions and label your result with one assurance label ([D11](decisions/0011-assurance-labels.md)).
+
+## Documentation
+
+**Adoption and reference**
+
+- [Quick-Start Quiz](docs/quiz.md) - observation-only placement in about five minutes ([D10](decisions/0010-quick-start-quiz.md), [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
+- [Terms](docs/terms.md) - shared vocabulary ([D12](decisions/0012-terms-performance-compounding.md))
+- [Prior-Art Comparisons](docs/prior-art/README.md) - how this model relates to CMMI, DORA, MLOps, enterprise AI maturity, NIST AI RMF ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
+- [Architecture Principles vs Internal SOP Boundary](docs/adoption-boundary.md) - what belongs in this repo vs your organization ([D23](decisions/0023-adoption-prior-art-and-sop-boundary.md))
+- [Per-system level pages](docs/systems/README.md) - operator-facing level guides for all four types ([D14](decisions/0014-system-types-not-ladder.md))
+
+**Authoritative specifications** (`docs/specs/`, decided 2026-12-26)
+
+- [01 System boundary and defects](docs/specs/01-system-boundary-and-defects.md) ([D18](decisions/0018-system-boundary-and-defects.md))
+- [02 Operational definitions and scoring](docs/specs/02-operational-definitions-and-scoring.md) ([D19](decisions/0019-operational-definitions-and-scoring.md))
+- [03 APS compounding](docs/specs/03-aps-compounding.md) ([D20](decisions/0020-aps-compounding-and-operator-shift.md))
+- [04 Adversarial hardening](docs/specs/04-adversarial-hardening.md) ([D21](decisions/0021-adversarial-hardening-and-epochs.md))
+- [05 Test dimensions and House of Quality](docs/specs/05-test-dimensions-and-house-of-quality.md) ([D22](decisions/0022-test-dimensions-and-house-of-quality.md))
+
+**Assurance labels** (three only, never a gate): Self-reported, Harness-measured, Externally audited ([D11](decisions/0011-assurance-labels.md)).
 
 ## The four system types
 
@@ -137,14 +135,20 @@ Each type is scored on its own. No overall score ([D14](decisions/0014-system-ty
 
 Full glossary: [docs/terms.md](docs/terms.md) ([D12](decisions/0012-terms-performance-compounding.md)). Measurement priority: defects, then cost, then speed; human touches are defects against the level you claim ([D5](decisions/0005-priority-defects-cost-speed.md)).
 
-## Roadmap (proposed, not final)
+## Roadmap
 
-- **v0.2.0 (in progress)** - [decisions D18-D23](decisions/README.md) (2026-12-26), [authoritative specs](docs/specs/01-system-boundary-and-defects.md), public adoption docs ([quiz](docs/quiz.md), [terms](docs/terms.md), [prior art](docs/prior-art/README.md), [SOP boundary](docs/adoption-boundary.md)), and operator [per-system level pages](docs/systems/README.md) ([releases/v0.2.0.md](releases/v0.2.0.md))
-- **Later** - packaged release notes for spec adoption; remaining polish from [D17](decisions/0017-deferred-open-items.md) not covered by D18-D23
+- **v0.2.1** (current, released 2026-12-26) - patch fixes for bugs, contradictions, and scoring ambiguities found during pilot scoring ([releases/v0.2.1.md](releases/v0.2.1.md))
+- **v0.2.0** (released 2026-12-26) - [decisions D18-D23](decisions/README.md), [authoritative specs](docs/specs/01-system-boundary-and-defects.md), public adoption docs ([quiz](docs/quiz.md), [terms](docs/terms.md), [prior art](docs/prior-art/README.md), [SOP boundary](docs/adoption-boundary.md)), and operator [per-system level pages](docs/systems/README.md) ([releases/v0.2.0.md](releases/v0.2.0.md))
+- **v0.3.0** (planned) - calibrated numeric level bars, standalone templates and quiz additions, and domain packs
+- **v0.4.0** (planned) - House of Quality worksheet and calculator tooling
 
 ## Decisions
 
 [decisions/README.md](decisions/README.md) - records, status, links. [D18](decisions/0018-system-boundary-and-defects.md) through [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md) closed the deferred workshop items from [D17](decisions/0017-deferred-open-items.md) (2026-12-26).
+
+Decision-backed notes: [docs/why-the-model.md](docs/why-the-model.md). Full index: [decisions/README.md](decisions/README.md). Level wording without a recorded why: [releases/v0.1.1.md](releases/v0.1.1.md#items-with-no-recorded-reason-yet).
+
+**Workshop history:** [D18](decisions/0018-system-boundary-and-defects.md) through [D23](decisions/0023-adoption-prior-art-and-sop-boundary.md) are decided (2026-12-26) in [decisions/README.md](decisions/README.md). `docs/strawmen/` remains as historical workshop drafts, superseded by `decisions/0018`-`0023` and `docs/specs/`.
 
 ## Repository layout
 
