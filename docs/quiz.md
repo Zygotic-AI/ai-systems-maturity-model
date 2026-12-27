@@ -27,7 +27,7 @@ If the user is unsure of type, routing may add one tie-break question. Still one
 
 Every scored question uses observable buckets:
 
-- **Last 10 similar runs** counts: 0-2, 3-5, 6-8, 9-10.
+- **Last 10 similar runs** counts: 0-2, 3-5, 6-8, 9-10. Count the 10 most recent completed units of the declared atomic outcome unit inside the current 30-day window (same sample floor as [Area 2](../specs/02-operational-definitions-and-scoring.md) section 5.1 Self-reported). If fewer than 10 such units exist in that window, record `insufficient sample` for questions that need this count.
 - Or **yes / no / mixed** for a practice the user can see (written steps, side-path test, saved template).
 
 Banned question forms:
@@ -211,7 +211,7 @@ APS has **4 levels**. This quiz does **not** score a fifth APS level.
 
 **X2.** Of the last 10 coordinated runs, how many finished without a restart?
 
-**X3.** Is exception routing defined so a failed run has a known next handler? (yes / no)
+**X3.** Is exception routing defined so a failed run has a known next handler? (yes / no) (Defined exception routing means a written mapping from every declared failure or exception class to a named next handler, resolvable without asking an operator from scratch; see [Area 3](../specs/03-aps-compounding.md) sections 4.2 and 5.5.)
 
 **X4.** Of the last 10 outcomes, how many completed with no human action?
 
@@ -223,7 +223,7 @@ APS has **4 levels**. This quiz does **not** score a fifth APS level.
 
 **X8.** If the usual operator is replaced by a competent operator who may use only the system's artifacts, does compounding still hold? (yes / no / too early to tell / **solo_replay**)
 
-**APS Level 2 bar ([D23](../decisions/0023-adoption-prior-art-and-sop-boundary.md)):** observable **X7** (cheapening a recurring exception class) is sufficient for the Level 2 compounding gate in this quiz. There is **no** written-artifact audit for Level 2 compounding in the five-minute quiz.
+**APS Level 2 bar ([D23](../decisions/0023-adoption-prior-art-and-sop-boundary.md), [Area 3](../specs/03-aps-compounding.md) section 5.2):** observable **X7 = yes** (cheapening a recurring exception class while outcomes hold) is sufficient for **Self-reported** five-minute quiz placement at APS Level 2. There is **no** written-artifact audit for Level 2 compounding in this quiz. Formal APS Level 2 confirmation under Area 3 requires a measured `A_k` series on successive new demand types: if `A_k` is unmeasured, the gate result is **`not shown`** and formal confirmation **fails closed**; it cannot pass on **X7** alone.
 
 **APS Level 4 and operator swap ([D20](../decisions/0020-aps-compounding-and-operator-shift.md), [D23](../decisions/0023-adoption-prior-art-and-sop-boundary.md)):** For **Self-reported** results, you may answer **yes** or **solo_replay** on X8 when you completed a documented **7-day / artifact-only `solo_replay`** and compounding still held. **Harness-measured** and **Externally audited** APS Level 4 claims require a real two-operator swap.
 
@@ -233,6 +233,8 @@ APS has **4 levels**. This quiz does **not** score a fifth APS level.
 | 2 | X2 is 6-8 or 9-10 **and** X3 is yes **and** X7 is yes. | Restarts dominate, exceptions have no defined route, or the feedback loop is not yet compounding. `too early to tell` fails Level 2 compounding. |
 | 3 | Level 2 met **and** X1 is 0-2 **and** X4 is 6-8 or 9-10 **and** X5 is written and stable **and** X7 is yes. | People still initiate or hand off most outcomes, "true exception" is unwritten or drifting, or compounding is not holding. |
 | 4 | Level 3 met **and** X6 is yes **and** X8 is yes or **solo_replay** (Self-reported only). | New goals still need rising human involvement, quality does not hold, or compounding does not survive operator transfer. |
+
+**Formal confirmation note:** Confirming APS Level 2 or higher against the formal specs also requires the four coordination Ys (`HDR`, `DLR`, `CAR`, `CRA`) from [Area 4](../specs/04-adversarial-hardening.md) Critique 4. This quiz does not ask those questions (deferred to v0.3.0).
 
 X5 guards silent misalignment ([D17](../decisions/0017-deferred-open-items.md)): a high "no human action" rate cannot claim APS level 3 if exception definitions are drifting.
 
